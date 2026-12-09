@@ -12,3 +12,6 @@ dist/
 .aymu/source-shots/
 .aymu/demo-build/
 .aymu/compare/**/*.png
+
+# 本地端到端测试页（临时生成，不入库）
+public/_*.html
