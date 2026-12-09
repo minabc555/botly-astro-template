@@ -1,4 +1,4 @@
-// Blog: the posts (cards on /blog and pages at /blog/<slug>), the index copy and the article page props.
+博客：文章（/blog上的卡片和/blog/页面<slug>）、索引文案和文章页面道具。
 import type { ComponentProps } from 'astro/types';
 import { type Photo, covers, people, scenes, unsplash } from '../data/photos';
 import type ArticleProse from '../sections/article-prose/ArticleProse.astro';
@@ -77,7 +77,7 @@ const body: Block[] = [
 ];
 
 /** Builds a post with the shared author and body. */
-function post(slug: string, titleLines: string[], excerpt: string, date: string, cover: Photo): BlogPost {
+function 帖子(slug: string, titleLines: string[], excerpt: string, date: string, cover: Photo): BlogPost {
   return { slug, title: titleLines.join(' '), titleLines, excerpt, date, cover, author, blocks: body };
 }
 
@@ -146,6 +146,23 @@ export const posts: BlogPost[] = [
     '20 Jan, 2024',
     covers.rocket,
   ),
+    {
+    slug: 'my-first-post',
+    title: '我的第一篇文章 标题后半段',
+    titleLines: ['我的第一篇文章', '标题后半段'],
+    excerpt: '一句话摘要，显示在文章卡片上。',
+    date: '09 Dec, 2026',
+    cover: covers.rocket,
+    author: { name: '小李', role: '作者', photo: people.glasses },
+    blocks: [
+      { type: 'paragraph', text: '这里是正文第一段。' },
+      { type: 'heading', text: '小标题' },
+      { type: 'paragraph', text: '小标题下面的正文。' },
+      { type: 'list', items: ['列表项一', '列表项二'] },
+      { type: 'quote', text: '这里是一句加粗引用的话。' },
+    ],
+  },
+
 ];
 
 /** Cover URL for a post at the given size. */
