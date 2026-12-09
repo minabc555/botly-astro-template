@@ -1,0 +1,26 @@
+---
+// Page N of the blog archive: /blog/page/2, /blog/page/3, ...
+// One static page per page of articles, so the archive stays crawlable.
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import BlogGrid from '../../../sections/blog-grid/BlogGrid.astro';
+import { blogGridPage, totalPostPages } from '../../../content/blog';
+
+export function getStaticPaths() {
+  // Page 1 lives at /blog; only the rest need their own route.
+  return Array.from({ length: Math.max(0, totalPostPages - 1) }, (_, i) => ({
+    params: { page: String(i + 2) },
+  }));
+}
+
+const page = Number(Astro.params.page);
+const description = `Marketing automation notes, guides and tips from the Botly team. Page ${page} of the archive.`;
+---
+
+<SiteLayout title={`Blog — Page ${page}`} description={description}>
+  <BlogGrid
+    {...blogGridPage(page)}
+    currentPage={page}
+    totalPages={totalPostPages}
+    hrefFor={(n) => (n === 1 ? '/blog' : `/blog/page/${n}`)}
+  />
+</SiteLayout>
