@@ -46,6 +46,8 @@ const jsonLd = {
 {noindex && <meta name="robots" content="noindex" />}
 <meta name="theme-color" content={site.themeColor} />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+{/* Feed autodiscovery: lets readers and "follow" buttons find the RSS feed. */}
+<link rel="alternate" type="application/rss+xml" title={`${site.name} · RSS`} href="/rss.xml" />
 
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={site.name} />
