@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { localSyncPlugin } from './scripts/local-sync-plugin.mjs';
+import { ghProxyPlugin } from './scripts/gh-proxy-plugin.mjs';
 import { posts } from './src/content/blog';
 import { postDateISO } from './src/content/blog';
 
@@ -64,6 +65,11 @@ export default defineConfig({
   ],
   trailingSlash: 'ignore',
   vite: {
-    plugins: [tailwindcss(), localSyncPlugin()],
+    plugins: [
+      tailwindcss(),
+      localSyncPlugin(),
+      // 本地代理 GitHub API：后台页面不再由浏览器直连 GitHub，令牌也留在服务端。
+      ghProxyPlugin(),
+    ],
   },
 });

@@ -1,7 +1,8 @@
 // 本地同步插件（仅开发模式生效）。
 //
-// 背景：文章管理后台 public/admin/index.html 通过 GitHub API 直接读写远端仓库的
-// src/data/posts.json；而本地 Astro dev 渲染时读的是本地文件副本。后台保存只改远端，
+// 背景：文章管理后台 public/admin/index.html 通过本地 GitHub 代理
+// （scripts/gh-proxy-plugin.mjs）读写远端仓库的 src/data/posts.json；
+// 而本地 Astro dev 渲染时读的是本地文件副本。后台保存只改远端，
 // 本地永远看不到新文章，两边持续分叉。
 //
 // 这个插件在 dev server 上挂一个 /api/sync-local 端点，把后台当前的文章数组写回本地

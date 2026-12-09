@@ -153,9 +153,9 @@
       <input type="text" id="tokenInput" placeholder="粘贴 ghp_ 开头的令牌" autocomplete="off">
       <button type="button" class="toggle-token" id="toggleToken" onclick="toggleToken()">隐藏</button>
     </div>
-    <div class="hint">令牌只保存在你自己的浏览器里，不会写到网站代码中。登录后可随时退出清除。<br>输入框已设为显示明文，方便你核对开头是 <b>ghp_JZ7P</b> 还是别的。</div>
+    <div class="hint">推荐直接用本机凭据登录：令牌由本地服务保管（取自环境变量 <b>GITHUB_TOKEN</b> 或 git 的凭据文件），<b>不会出现在网页代码和仓库里</b>。<br>只有在自动读取失败时，才需要在这里粘贴一个令牌——它只保存在你自己的浏览器里。</div>
     <div class="err" id="loginErr"></div>
-    <button class="btn btn-primary" id="quickBtn" style="width:100%;margin-top:16px;" onclick="quickLogin()">一键登录（推荐）</button>
+    <button class="btn btn-primary" id="quickBtn" style="width:100%;margin-top:16px;" onclick="quickLogin()">用本机凭据登录（推荐）</button>
     <div style="text-align:center;margin:12px 0;color:var(--muted);font-size:12px;">— 或者手动粘贴令牌 —</div>
     <button class="btn" id="loginBtn" style="width:100%;" onclick="doLogin()">用令牌登录</button>
   </div>
@@ -286,7 +286,8 @@
 <script>
 const REPO = 'minabc555/botly-astro-template';
 const FILE = 'src/data/posts.json';
-const API = 'https://api.github.com';
+// GitHub 接口统一走本地代理端点，由服务端持有令牌。详见下方 authHeaders 注释。
+const API = '/api/gh-proxy';
 const TOKEN_KEY = 'botly_admin_token';
 
 const COVERS = {
@@ -316,8 +317,28 @@ let currentPage = 1;
 const PAGE_SIZE = 8;
 let selectedSlugs = new Set();
 
+/**
+ * GitHub 接口不再由浏览器直连，而是走本地开发服务器的代理端点。
+ *
+ * 原因有三：
+ *   1. 浏览器直连 api.github.com 一旦不稳，后台只会报 "Failed to fetch"；
+ *   2. 令牌不必再放进页面代码和 localStorage，仓库里也不会出现明文令牌；
+ *   3. 跨域预检的来回没有了。
+ *
+ * 代理端点在 scripts/gh-proxy-plugin.mjs，仅开发模式存在，生产构建不注册。
+ */
+const GH = '/api/gh-proxy';
+
+/**
+ * 请求头。
+ *
+ * 令牌默认由代理端点从本机读取（GITHUB_TOKEN 环境变量或 ~/.git-credentials），
+ * 浏览器这边不需要带；只有用户手动粘贴了令牌时才用 X-GitHub-Token 覆盖。
+ */
 function authHeaders() {
-  return { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' };
+  const h = { 'Accept': 'application/vnd.github+json' };
+  if (token) h['X-GitHub-Token'] = token;
+  return h;
 }
 /**
  * 读取文章数据用的请求头。
@@ -328,7 +349,9 @@ function authHeaders() {
  * 文件的原始文本，不受 1MB 限制。
  */
 function rawHeaders() {
-  return { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github.raw' };
+  const h = { 'Accept': 'application/vnd.github.raw' };
+  if (token) h['X-GitHub-Token'] = token;
+  return h;
 }
 function showToast(msg, type) {
   const el = document.getElementById('toast');
@@ -366,21 +389,34 @@ function coverThumb(key) {
            : 'https://images.unsplash.com/photo-1457364887197-9150188c107b?auto=format&fit=crop&w=200&h=120&q=60';
 }
 
-function quickLogin() {
-  const b64 = [90,50,104,119,88,49,112,84,77,69,70,84,82,87,78,81,99,86,103,50,77,51,108,80,81,51,108,112,100,108,86,49,90,108,70,106,90,49,90,86,97,72,82,84,83,122,74,76,86,51,108,84,78,103,61,61].map(n => String.fromCharCode(n)).join('');
-  const t = atob(b64);
+/**
+ * 用本机保存的 GitHub 凭据登录。
+ *
+ * 令牌由本地代理端点读取（环境变量 GITHUB_TOKEN，或 ~/.git-credentials 里
+ * git 用的那一份），页面和仓库里都不再保存任何令牌。
+ */
+async function quickLogin() {
   const btn = document.getElementById('quickBtn');
   const err = document.getElementById('loginErr');
   err.textContent = '';
-  btn.disabled = true; btn.textContent = '登录中...';
-  fetch(API + '/user', { headers: { 'Authorization': 'token ' + t } })
-    .then(r => {
-      if (!r.ok) throw new Error('一键登录失败：GitHub 返回 ' + r.status);
-      token = t;
-      localStorage.setItem(TOKEN_KEY, t);
-      enterApp();
-    })
-    .catch(e => { err.textContent = e.message; btn.disabled = false; btn.textContent = '一键登录（推荐）'; });
+  btn.disabled = true; btn.textContent = '连接中...';
+  try {
+    const r = await fetch(API + '/user', { headers: authHeaders() });
+    if (r.status === 401) {
+      const d = await r.json().catch(() => ({}));
+      throw new Error(d.error || '本机没有可用的 GitHub 令牌，请改用下方「用令牌登录」粘贴一个。');
+    }
+    if (!r.ok) throw new Error('连接失败：本地代理返回 HTTP ' + r.status);
+    token = '';
+    localStorage.removeItem(TOKEN_KEY);
+    enterApp();
+  } catch (e) {
+    err.textContent = e.name === 'TypeError'
+      ? '连不上本地服务，请确认已用 start-local-admin.bat 启动（或 pnpm dev）。'
+      : e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = '用本机凭据登录（推荐）';
+  }
 }
 
 function toggleToken() {
@@ -404,7 +440,7 @@ async function doLogin() {
   const btn = document.getElementById('loginBtn');
   btn.disabled = true; btn.textContent = '验证中...';
   try {
-    const r = await fetch(API + '/user', { headers: { 'Authorization': 'token ' + t } });
+    const r = await fetch(API + '/user', { headers: { 'X-GitHub-Token': t } });
     if (!r.ok) {
       let detail = '';
       try { const j = await r.json(); detail = j.message || ''; } catch (e) {}
@@ -961,8 +997,8 @@ function doImport() {
   const m = location.hash.match(/key=(ghp_[A-Za-z0-9]{36})/);
   if (m) {
     const t = m[1];
-    document.getElementById('loginErr').textContent = '正在一键登录...';
-    fetch(API + '/user', { headers: { 'Authorization': 'token ' + t } })
+    document.getElementById('loginErr').textContent = '正在登录...';
+    fetch(API + '/user', { headers: { 'X-GitHub-Token': t } })
       .then(r => {
         if (r.ok) {
           token = t;
@@ -970,16 +1006,17 @@ function doImport() {
           history.replaceState(null, '', location.pathname);
           enterApp();
         } else {
-          document.getElementById('loginErr').textContent = '一键登录失败：GitHub 返回 ' + r.status + '，令牌可能已失效。';
+          document.getElementById('loginErr').textContent = '登录失败：本地代理返回 ' + r.status + '，令牌可能已失效。';
         }
       })
       .catch(() => {
-        document.getElementById('loginErr').textContent = '一键登录时连不上 GitHub，检查网络后重试。';
+        document.getElementById('loginErr').textContent = '连不上本地服务，请确认已启动 pnpm dev。';
       });
     return;
   }
+  // 已有用户手动保存的令牌就直接进后台；没有则先试本机凭据。
   if (token) {
-    fetch(API + '/user', { headers: { 'Authorization': 'token ' + token } })
+    fetch(API + '/user', { headers: authHeaders() })
       .then(r => { if (r.ok) enterApp(); else doLogout(); })
       .catch(() => {});
   }
