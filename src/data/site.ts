@@ -45,7 +45,7 @@ export const header = {
   },
   links: [
     { label: 'Core Features', href: '/#features' },
-    { label: 'Pricing', href: '/pricing' },
+    { label: '你是谁', href: '/pricing' },
     { label: 'Contact', href: '/#contact' },
   ] satisfies NavLink[],
   cta: { label: 'Start Free Trial', href: '/#contact' } satisfies NavLink,
