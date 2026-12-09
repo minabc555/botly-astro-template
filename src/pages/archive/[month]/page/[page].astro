@@ -1,0 +1,46 @@
+---
+// Page N of a month: /archive/2026-12/page/2, ...
+import SiteLayout from '../../../../layouts/SiteLayout.astro';
+import BlogArchive from '../../../../sections/blog-archive/BlogArchive.astro';
+import {
+  TERM_POSTS_PER_PAGE,
+  archiveMonths,
+  blogSidebar,
+  gridPosts,
+  paginate,
+  postsByMonth,
+} from '../../../../content/blog';
+
+export function getStaticPaths() {
+  return archiveMonths.flatMap((month) => {
+    const pages = paginate(postsByMonth(month.key), TERM_POSTS_PER_PAGE);
+    // Page 1 lives at /archive/<month>; only the rest need their own route.
+    return pages.slice(1).map((_, index) => ({
+      params: { month: month.key, page: String(index + 2) },
+      props: { month, pages },
+    }));
+  });
+}
+
+const { month, pages } = Astro.props;
+const page = Number(Astro.params.page);
+const label = `${month.key.slice(0, 4)} 年 ${Number(month.key.slice(5))} 月`;
+const description = `${label} 发布的文章，第 ${page} 页。`;
+---
+
+<SiteLayout title={`${label} — 第 ${page} 页`} description={description}>
+  <BlogArchive
+    title={`${label} — 第 ${page} 页`}
+    posts={gridPosts(pages[page - 1] ?? [])}
+    breadcrumb={[
+      { label: '首页', href: '/' },
+      { label: '归档', href: '/archive/' },
+      { label: label, href: `/archive/${month.key}` },
+      { label: `第 ${page} 页` },
+    ]}
+    currentPage={page}
+    totalPages={pages.length}
+    hrefFor={(n) => (n === 1 ? `/archive/${month.key}` : `/archive/${month.key}/page/${n}`)}
+    sidebar={blogSidebar}
+  />
+</SiteLayout>

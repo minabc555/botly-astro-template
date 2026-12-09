@@ -1,0 +1,111 @@
+---
+/**
+ * The table of contents of one article.
+ *
+ * The items come from the article's heading blocks, so the list is generated
+ * at build time and needs no client-side data. On desktop it is a sticky
+ * column beside the body; on a phone it collapses into a "目录" toggle that
+ * sits above the article.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback.
+ */
+export interface Props {
+  /** The headings, in reading order. */
+  items?: { id: string; text: string }[];
+  /** Title of the block. */
+  title?: string;
+  /** Extra classes on the root element. */
+  class?: string;
+}
+
+const { items = [], title = '目录', class: className } = Astro.props;
+const visible = items.filter((item) => item.id && item.text);
+---
+
+{
+  visible.length > 1 && (
+    <nav class:list={['text-(--color-ink,#090c1c)', className]} aria-label="文章目录" data-toc>
+      {/* Phone: a collapsed toggle above the article. */}
+      <details class="rounded-(--radius-card,1rem) bg-(--color-surface-2,#f8f9fb) p-4 min-[1200px]:hidden">
+        <summary class="cursor-pointer list-none text-[0.9375rem] leading-[1.5rem] font-semibold tracking-[-0.3px]">
+          {title}
+          <span class="ml-1 text-(--color-ink-muted,#6b7280)">({visible.length})</span>
+        </summary>
+        <ul class="m-0 mt-3 flex list-none flex-col gap-2 border-t border-(--color-line,#e7e9f0) p-0 pt-3">
+          {visible.map((item) => (
+            <li>
+              <a
+                class="rounded-sm text-[0.875rem] leading-[1.5rem] text-(--color-ink-muted,#6b7280) no-underline transition-colors hover:text-(--color-accent,#4f46e5)"
+                href={`#${item.id}`}
+              >
+                {item.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      {/* Desktop: a sticky column beside the article body. */}
+      <div class="hidden min-[1200px]:block">
+        <p class="m-0 text-[0.9375rem] leading-[1.5rem] font-semibold tracking-[-0.3px]">{title}</p>
+        <ul class="m-0 mt-3 flex list-none flex-col gap-2 border-l border-(--color-line,#e7e9f0) p-0 pl-4">
+          {visible.map((item) => (
+            <li>
+              <a
+                class="rounded-sm text-[0.875rem] leading-[1.5rem] text-(--color-ink-muted,#6b7280) no-underline transition-colors hover:text-(--color-accent,#4f46e5) data-[active]:text-(--color-accent,#4f46e5) data-[active]:font-medium"
+                href={`#${item.id}`}
+                data-toc-link={item.id}
+              >
+                {item.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  )
+}
+
+<script>
+  /**
+   * Highlight the heading the reader is currently at.
+   *
+   * An IntersectionObserver watches the headings themselves; whichever one
+   * crosses the top of the viewport becomes the active entry in the list.
+   */
+  (() => {
+    for (const toc of document.querySelectorAll<HTMLElement>('[data-toc]')) {
+      const links = new Map(
+        [...toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')].map((link) => [
+          link.dataset.tocLink ?? '',
+          link,
+        ]),
+      );
+      if (links.size === 0) continue;
+
+      const headings = [...links.keys()]
+        .map((id) => document.getElementById(id))
+        .filter((el): el is HTMLElement => el !== null);
+      if (headings.length === 0) continue;
+
+      const setActive = (id: string) => {
+        for (const [key, link] of links) {
+          if (key === id) link.setAttribute('data-active', '');
+          else link.removeAttribute('data-active');
+        }
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.filter((entry) => entry.isIntersecting);
+          if (visible.length > 0) setActive(visible[0].target.id);
+        },
+        // A band near the top of the viewport: a heading counts as "current" once
+        // it reaches that line.
+        { rootMargin: '-96px 0px -70% 0px', threshold: 0 },
+      );
+      for (const heading of headings) observer.observe(heading);
+    }
+  })();
+</script>

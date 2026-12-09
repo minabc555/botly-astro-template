@@ -19,7 +19,7 @@ export function getStaticPaths() {
 const { item } = Astro.props as { item: CaseStudy };
 ---
 
-<SiteLayout title={item.titleLines.join(' ')} description={item.excerpt} type="article">
+<SiteLayout title={item.titleLines.join(' ')} description={item.excerpt} type="article" cta>
   <CaseHero {...caseHero(item)} />
   <ArticleProse {...caseBody(item)} />
   <IntegrationPills {...integrations} />

@@ -5,8 +5,7 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { localSyncPlugin } from './scripts/local-sync-plugin.mjs';
 import { ghProxyPlugin } from './scripts/gh-proxy-plugin.mjs';
-import { posts } from './src/content/blog';
-import { postDateISO } from './src/content/blog';
+import { posts, postDateISO, postsByCategory, postsByTag, postsByMonth } from './src/content/blog';
 
 /**
  * Publish dates by slug, so a sitemap entry can carry the article's real
@@ -15,6 +14,20 @@ import { postDateISO } from './src/content/blog';
  * revisit the whole site for no reason.
  */
 const publishDates = new Map(posts.map((post) => [post.slug, postDateISO(post)]));
+
+/**
+ * The newest publish date in a list of posts.
+ *
+ * A listing page — a category, a tag, a month — is as fresh as its newest
+ * article. Reporting the build time there would be the same noise as above,
+ * one level up.
+ * @param {{ date: string }[]} list
+ * @returns {string | undefined}
+ */
+function newestDate(list) {
+  const dates = list.map((post) => postDateISO(post)).sort();
+  return dates.length > 0 ? dates[dates.length - 1] : undefined;
+}
 
 /**
  * The slug of a blog URL, e.g. /blog/my-post/ -> my-post.
@@ -57,6 +70,44 @@ export default defineConfig({
             changefreq: 'monthly',
             priority: 0.8,
             lastmod: publishDates.get(slug),
+          });
+        }
+        // Category and tag pages are how a crawler walks the archive sideways.
+        // Their lastmod is the newest article they hold.
+        const category = item.url.match(/\/category\/([^/]+)\/?$/);
+        if (category) {
+          return /** @type {import('@astrojs/sitemap').SitemapItem} */ ({
+            url: item.url,
+            changefreq: 'weekly',
+            priority: 0.6,
+            lastmod: newestDate(postsByCategory(category[1])),
+          });
+        }
+        const tag = item.url.match(/\/tag\/([^/]+)\/?$/);
+        if (tag) {
+          return /** @type {import('@astrojs/sitemap').SitemapItem} */ ({
+            url: item.url,
+            changefreq: 'weekly',
+            priority: 0.6,
+            lastmod: newestDate(postsByTag(tag[1])),
+          });
+        }
+        // The monthly archives are the second way into the archive.
+        const month = item.url.match(/\/archive\/(\d{4}-\d{2})\/?$/);
+        if (month) {
+          return /** @type {import('@astrojs/sitemap').SitemapItem} */ ({
+            url: item.url,
+            changefreq: 'weekly',
+            priority: 0.6,
+            lastmod: newestDate(postsByMonth(month[1])),
+          });
+        }
+        // The home page changes whenever an article is published.
+        if (/^https?:\/\/[^/]+\/?$/.test(item.url)) {
+          return /** @type {import('@astrojs/sitemap').SitemapItem} */ ({
+            url: item.url,
+            changefreq: 'daily',
+            priority: 1,
           });
         }
         return item;

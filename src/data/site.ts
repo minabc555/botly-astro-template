@@ -1,13 +1,15 @@
 // Site-wide settings: brand, navigation, footer and contact. Edit them here once;
 // the header, footer and SEO head read this file.
+import { categories } from '../content/blog';
+
 export const site = {
   name: 'Botly',
   /** Short line used in the home page <title>; empty uses the name alone. */
-  tagline: 'Marketing automation that runs itself',
+  tagline: '技术教程 · 行业观察 · 可复用方案',
   description:
-    'Botly is a marketing automation platform: email campaigns, lead scoring, CRM sync and social scheduling in one calm workspace.',
+    '一个把实战经验写清楚的内容站：技术教程、行业观察与可复用的方案，按分类、标签和月份归档。',
   /** BCP 47 language tag for <html lang> and og:locale. */
-  locale: 'en',
+  locale: 'zh-CN',
   /** <meta name="theme-color">; keep it equal to --color-bg in src/styles/theme.css. */
   themeColor: '#ffffff',
   /** Default social image (1200×630) in public/. null omits og:image. */
@@ -15,6 +17,13 @@ export const site = {
   /** Smooth (Lenis) scrolling on pointer devices. Off for reduced motion. */
   smoothScroll: true,
   email: 'hello@example.com',
+  /**
+   * 统计脚本（一整段 HTML，默认空）。
+   *
+   * 自托管的 Umami 之类最省心：访问数据留在自己的服务器上，不经过第三方。
+   * 填入的内容会被原样注入到 <head>，所以只写自己信任的脚本。
+   */
+  analytics: '' as string,
 } as const;
 
 export interface NavLink {
@@ -26,67 +35,72 @@ export interface NavLink {
 export const header = {
   homeHref: '/',
   menu: {
-    label: 'All Pages',
+    label: '全部页面',
     columns: [
       [
-        { label: 'Homepage', href: '/' },
-        { label: 'Pricing', href: '/pricing' },
-        { label: 'Contact', href: '/#contact' },
+        { label: '首页', href: '/' },
+        { label: '全部文章', href: '/blog' },
+        { label: '归档', href: '/archive/' },
       ],
+      // The categories come from the articles themselves, so a new category in
+      // the admin panel shows up in the navigation without a second edit.
+      ...[0, 1, 2].map((group) =>
+        categories.slice(group * 3, group * 3 + 3).map((category) => ({
+          label: category.name,
+          href: `/category/${category.slug}`,
+        })),
+      ),
       [
-        { label: 'Case Studies', href: '/case-study' },
-        { label: 'Case Study Details', href: '/case-study/brightpath-automated-workflows' },
-      ],
-      [
-        { label: 'Blog', href: '/blog' },
-        { label: 'Blog Details', href: '/blog/making-marketing-automation-work' },
+        { label: '产品介绍', href: '/product' },
+        { label: '案例', href: '/case-study' },
+        { label: '定价', href: '/pricing' },
       ],
     ] satisfies NavLink[][],
   },
   links: [
-    { label: 'Core Features', href: '/#features' },
-    { label: '你是谁', href: '/pricing' },
-    { label: 'Contact', href: '/#contact' },
+    { label: '归档', href: '/archive/' },
+    { label: '分类', href: '/#categories' },
+    { label: '产品', href: '/product' },
   ] satisfies NavLink[],
-  cta: { label: 'Start Free Trial', href: '/#contact' } satisfies NavLink,
+  cta: { label: '联系我们', href: '/product#contact' } satisfies NavLink,
 };
 
 /** Footer: blurb, email, link columns, legal links and the large wordmark (the giant name; empty hides it). */
 export const footer = {
-  blurb: 'Run every campaign on autopilot from one calm, connected marketing workspace.',
+  blurb: '一个把实战经验写清楚的内容站：技术教程、行业观察与可复用的方案。',
   email: site.email,
   columns: [
     {
-      title: 'Features',
+      title: '内容',
       links: [
-        { label: 'Lead Tracking', href: '/#features' },
-        { label: 'Email Campaigns', href: '/#solutions' },
-        { label: 'CRM Connections', href: '/#solutions' },
-        { label: 'Social Media Planning', href: '/#workflows' },
+        { label: '全部文章', href: '/blog' },
+        { label: '按月归档', href: '/archive/' },
+        { label: '产品介绍', href: '/product' },
       ],
     },
     {
-      title: 'Navigation',
-      links: [
-        { label: 'Case Studies', href: '/case-study' },
-        { label: 'Pricing', href: '/pricing' },
-        { label: 'Blog', href: '/blog' },
-        { label: 'Contact', href: '/#contact' },
-      ],
+      title: '分类',
+      links: categories.slice(0, 5).map((category) => ({
+        label: category.name,
+        href: `/category/${category.slug}`,
+      })),
     },
     {
-      title: 'Follow Us',
+      title: '关于',
       links: [
-        { label: 'Facebook', href: 'https://www.facebook.com' },
-        { label: 'Instagram', href: 'https://www.instagram.com' },
-        { label: 'Threads', href: 'https://www.threads.net' },
-        { label: 'Pinterest', href: 'https://www.pinterest.com' },
+        { label: '案例', href: '/case-study' },
+        { label: '定价', href: '/pricing' },
+        { label: '联系我们', href: '/product#contact' },
       ],
     },
   ],
   copyright: 'Copyright © 2026 Botly, Inc. Every right is reserved.',
   /** Legal links under the copyright line; add your terms and privacy pages here. */
   legal: [] as NavLink[],
+  /** ICP备案号；国内备案的硬性要求，填了才会显示。 */
+  icp: { number: '', href: 'https://beian.miit.gov.cn/' },
+  /** 公安备案号与备案图标；填了才会显示。 */
+  police: { number: '', href: '' },
   wordmark: 'Botly',
 };
 

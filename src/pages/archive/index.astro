@@ -1,0 +1,71 @@
+---
+// The archive index: every month that has articles, newest first.
+//
+// It lists months rather than articles on purpose. The number of months grows
+// by twelve a year, while the number of articles grows by hundreds — so this
+// page stays small however large the archive becomes, and every month has its
+// own page under /archive/<year-month>/.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import BlogBreadcrumb from '../../sections/blog-breadcrumb/BlogBreadcrumb.astro';
+import BlogSidebar from '../../sections/blog-sidebar/BlogSidebar.astro';
+import { archiveMonths, blogSidebar, posts } from '../../content/blog';
+
+const description = `全部文章归档，按月份浏览，共 ${posts.length} 篇。`;
+
+/** Months grouped by year, newest year first. */
+const byYear = (() => {
+  const groups = new Map<string, typeof archiveMonths>();
+  for (const month of archiveMonths) {
+    const year = month.key.slice(0, 4);
+    const list = groups.get(year) ?? [];
+    list.push(month);
+    groups.set(year, list);
+  }
+  return [...groups.entries()];
+})();
+---
+
+<SiteLayout title="归档" description={description}>
+  <section class="bg-(--color-bg,#ffffff) px-5 pb-[62px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pb-[131px]">
+    <div class="mx-auto max-w-(--container-site,76.5rem)">
+      <BlogBreadcrumb items={[{ label: '首页', href: '/' }, { label: '归档' }]} />
+
+      <h1 class="m-0 mt-8 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[2.925rem] font-medium tracking-[-1.5px]">
+        归档
+      </h1>
+      <p class="m-0 mt-3 text-[0.9375rem] leading-[1.7rem] text-(--color-ink-muted,#6b7280)">
+        共 {posts.length} 篇文章，按月份浏览。
+      </p>
+
+      <div class="mt-10 grid gap-10 min-[1100px]:grid-cols-[minmax(0,1fr)_276px]">
+        <div class="flex flex-col gap-10">
+          {
+            byYear.map(([year, months]) => (
+              <div>
+                <h2 class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[2.25rem] font-medium tracking-[-1px]">
+                  {year} 年
+                </h2>
+                <ul class="m-0 mt-4 grid list-none grid-cols-2 gap-x-6 gap-y-2 p-0 min-[810px]:grid-cols-3 min-[1400px]:grid-cols-4">
+                  {months.map((month) => (
+                    <li>
+                      <a
+                        class="flex items-center justify-between gap-2 rounded-(--radius-card,1rem) bg-(--color-surface-2,#f8f9fb) px-4 py-3 text-[0.9375rem] text-(--color-ink,#090c1c) no-underline transition-colors hover:bg-(--color-chip-from,#eef3fc)"
+                        href={`/archive/${month.key}/`}
+                      >
+                        <span>{month.label}</span>
+                        <span class="text-[0.8125rem] text-(--color-ink-muted,#6b7280)">{month.count}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+        <div class="min-[1100px]:pt-1">
+          <BlogSidebar {...blogSidebar} />
+        </div>
+      </div>
+    </div>
+  </section>
+</SiteLayout>

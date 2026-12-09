@@ -1,7 +1,14 @@
 ---
 /**
- * One post card: cover, date pill, one-line title and a two-line excerpt.
- * The title link covers the whole card.
+ * One article in a list: cover on the left, title and summary on the right.
+ *
+ * The list is the site's main content type, so the entry is dense: a small
+ * cover, a category label, the title, a two-line summary and a meta row
+ * (author, category, date, views, comments). On phones the cover shrinks
+ * instead of stacking, so a page of twelve articles still fits on one screen.
+ *
+ * Styling is Tailwind utilities only; colours and fonts read the theme tokens
+ * with a fallback. The reveal classes come from reveal.ts.
  */
 import type { GridPost } from './content';
 import { reveal } from './reveal';
@@ -9,48 +16,77 @@ import { reveal } from './reveal';
 export interface Props {
   post: GridPost;
   /** Heading element for the post title. */
-  headingLevel: 'h3' | 'h4';
-  /** Stagger group name: cards of one row reveal one after another. */
+  headingLevel: 'h2' | 'h3' | 'h4';
+  /** Stagger group name; cards of one row reveal one after another. */
   stagger: string;
 }
 
 const { post, headingLevel, stagger } = Astro.props;
 const Heading = headingLevel;
+const meta: string[] = [];
+if (post.authorName) meta.push(post.authorName);
+if (post.category) meta.push(post.category);
+if (post.date) meta.push(post.date);
 ---
 
 <li
-  class:list={['group relative rounded-(--radius-card,1rem) bg-(--color-surface-2,#f8f9fb) p-6', reveal.rise]}
+  class:list={['group relative flex gap-4 border-b border-(--color-line,#e7e9f0) pb-6 last:border-b-0 min-[810px]:gap-6', reveal.rise]}
   data-enter
   data-stagger={stagger}
   data-item="post"
 >
-  <div class="h-[215px] overflow-hidden rounded-xl bg-(--color-surface,#f4f5f8) min-[810px]:h-[340px]">
-    {
-      post.image && (
+  {
+    post.image && (
+      <a
+        class="w-[104px] shrink-0 overflow-hidden rounded-xl bg-(--color-surface,#f4f5f8) min-[810px]:w-[168px]"
+        href={post.href}
+        tabindex="-1"
+        aria-hidden="true"
+      >
         <img
-          class="size-full object-cover transition-[scale] duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+          class="aspect-[4/3] w-full object-cover transition-[scale] duration-500 group-hover:scale-[1.04] motion-reduce:transition-none"
           src={post.image}
-          alt={post.imageAlt ?? ''}
-          width="552"
-          height="340"
+          alt=""
+          width="320"
+          height="240"
           loading="lazy"
           decoding="async"
         />
+      </a>
+    )
+  }
+  <div class="min-w-0 flex-1">
+    {
+      post.category && (
+        <a
+          class="mb-2 inline-block rounded-full bg-[linear-gradient(-55deg,var(--color-chip-from,#eef3fc)_0%,var(--color-chip-to,#ffecf3)_100%)] px-3 py-1 text-[0.75rem] leading-[1.25rem] font-medium tracking-[-0.2px] no-underline"
+          href={post.categoryHref}
+        >
+          {post.category}
+        </a>
+      )
+    }
+    <Heading class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.25rem] leading-[1.75rem] font-medium tracking-[-0.6px] min-[810px]:text-[1.5rem] min-[810px]:leading-[2.25rem] min-[810px]:tracking-[-1px]">
+      <a
+        class="rounded-sm after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-accent,#4f46e5)"
+        href={post.href}
+      >
+        {post.title}
+      </a>
+    </Heading>
+    <p class="m-0 mt-2 line-clamp-2 text-[0.9375rem] leading-[1.7rem] tracking-[-0.2px] text-[color-mix(in_srgb,var(--color-ink,#090c1c)_72%,white)]">
+      {post.excerpt}
+    </p>
+    {
+      meta.length > 0 && (
+        <p class="m-0 mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-(--color-ink-muted,#6b7280)">
+          {meta.map((item) => (
+            <span class="inline-flex items-center">{item}</span>
+          ))}
+          {post.views !== undefined && <span class="inline-flex items-center">ð {post.views}</span>}
+          {post.comments !== undefined && <span class="inline-flex items-center">ð¬ {post.comments}</span>}
+        </p>
       )
     }
   </div>
-  <p class="m-0 mt-6 w-fit rounded-3xl bg-[linear-gradient(-55deg,var(--color-chip-from,#eef3fc)_0%,var(--color-chip-to,#ffecf3)_100%)] px-4 py-1.5 text-[0.875rem] leading-[1.4875rem] font-medium tracking-[-0.3px]">
-    {post.date}
-  </p>
-  <Heading class="m-0 mt-3 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[2.25rem] font-medium tracking-[-1px]">
-    <a
-      class="rounded-sm after:absolute after:inset-0 after:rounded-(--radius-card,1rem) after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--color-accent,#4f46e5)"
-      href={post.href}
-    >
-      {post.title}
-    </a>
-  </Heading>
-  <p class="m-0 mt-2 text-[1rem] leading-[1.7rem] tracking-[-0.3px] text-[color-mix(in_srgb,var(--color-ink,#090c1c)_82%,white)]">
-    {post.excerpt}
-  </p>
 </li>

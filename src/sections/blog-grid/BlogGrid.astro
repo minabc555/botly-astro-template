@@ -1,10 +1,17 @@
 ---
 /**
- * Recent posts: a heading and post cards in two columns (one on phones).
- * Each card holds a cover, a date pill, a one-line title and an excerpt.
+ * The article list: one horizontal entry per article, newest first.
+ *
+ * Each entry holds a small cover, a category label, the title, a two-line
+ * summary and a meta row. The list is a single column — a two-column grid
+ * made the entries too small to read on a content site, and it doubled the
+ * amount of markup a page carries.
+ *
+ * The component renders no wrapper: the archive layout owns the grid and the
+ * surrounding spacing, so a page never nests two containers.
  *
  * Styling is Tailwind utilities only; colours and fonts read the theme tokens
- * with a fallback. SectionMotion.tsx (a React island) fades the cards up one
+ * with a fallback. SectionMotion.tsx (a React island) fades the entries up one
  * after another as they scroll into view; reveal.ts holds the reveal classes.
  */
 import SectionMotion from './SectionMotion';
@@ -14,16 +21,12 @@ import { reveal } from './reveal';
 import { samplePosts, type GridPost } from './content';
 
 export interface Props {
-  /** Optional id on the root element. */
-  id?: string;
   /** Heading element for the section title (post titles sit one level below). */
   headingLevel?: 'h2' | 'h3';
   /** Section title; empty hides it. */
   title?: string;
   /** Posts, in order. */
   posts?: GridPost[];
-  /** Extra classes on the root element (layout only). */
-  class?: string;
   /** Current page, 1-based. Omit to hide the pagination. */
   currentPage?: number;
   /** Total number of pages. */
@@ -33,11 +36,9 @@ export interface Props {
 }
 
 const {
-  id,
   headingLevel = 'h2',
   title = 'Latest Posts',
   posts = samplePosts,
-  class: className,
   currentPage,
   totalPages = 1,
   hrefFor = (page: number) => (page === 1 ? '/blog' : `/blog/page/${page}`),
@@ -45,42 +46,35 @@ const {
 
 const Heading = headingLevel;
 const cardHeading = headingLevel === 'h2' ? 'h3' : 'h4';
-/** Cards per row on desktop; each row reveals as one staggered group. */
-const COLUMNS = 2;
+/** Entries revealed as one staggered group. */
+const STAGGER_GROUP = 2;
 /** Pagination renders only when there is more than one page. */
 const showPagination = Boolean(currentPage && totalPages && totalPages > 1 && hrefFor);
 ---
 
-<section
-  class:list={[
-    'bg-(--color-bg,#ffffff) px-5 pb-[62px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pb-[131px]',
-    className,
-  ]}
-  data-section="botly-blog-grid"
-  id={id}
->
-  <div class="mx-auto max-w-(--container-site,76.5rem)">
-    {
-      title && (
-        <Heading
-          class:list={[
-            'm-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[2.925rem] font-medium tracking-[-1.5px]',
-            reveal.rise,
-          ]}
-          data-enter
-        >
-          {title}
-        </Heading>
-      )
-    }
-    <ul class="m-0 mt-5 grid list-none gap-6 p-0 min-[810px]:grid-cols-2">
-      {posts.map((post, index) => <PostCard post={post} headingLevel={cardHeading} stagger={`row-${Math.floor(index / COLUMNS)}`} />)}
-    </ul>
-    {
-      showPagination && currentPage && (
-        <BlogPagination currentPage={currentPage} totalPages={totalPages} hrefFor={hrefFor} />
-      )
-    }
-  </div>
-  <SectionMotion client:idle />
-</section>
+{
+  title && (
+    <Heading
+      class:list={[
+        'm-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[2.925rem] font-medium tracking-[-1.5px]',
+        reveal.rise,
+      ]}
+      data-enter
+    >
+      {title}
+    </Heading>
+  )
+}
+<ul class="m-0 mt-5 flex list-none flex-col gap-6 p-0">
+  {
+    posts.map((post, index) => (
+      <PostCard post={post} headingLevel={cardHeading} stagger={`row-${Math.floor(index / STAGGER_GROUP)}`} />
+    ))
+  }
+</ul>
+{
+  showPagination && currentPage && (
+    <BlogPagination currentPage={currentPage} totalPages={totalPages} hrefFor={hrefFor} />
+  )
+}
+<SectionMotion client:idle />

@@ -5,8 +5,10 @@ import type ArticleProse from '../sections/article-prose/ArticleProse.astro';
 import type { Block } from '../sections/article-prose/content';
 import type BlogFeatured from '../sections/blog-featured/BlogFeatured.astro';
 import type BlogGrid from '../sections/blog-grid/BlogGrid.astro';
+import type BlogSidebar from '../sections/blog-sidebar/BlogSidebar.astro';
 import type PostHero from '../sections/post-hero/PostHero.astro';
 import postsData from '../data/posts.json';
+import { uniqueHeadingIds } from '../utils/slug';
 
 export interface PostAuthor {
   name: string;
@@ -229,6 +231,47 @@ export function postsByTag(slug: string): BlogPost[] {
 /** Articles shown per page on a category or tag page. */
 export const TERM_POSTS_PER_PAGE = 12;
 
+// ---------- 按月归档 ----------
+
+/** One month of the archive. */
+export interface ArchiveMonth {
+  /** URL identifier, e.g. "2026-12" -> /archive/2026-12/. */
+  key: string;
+  /** Label as shown, e.g. "2026 年 12 月". */
+  label: string;
+  /** How many articles were published that month. */
+  count: number;
+}
+
+/** The "YYYY-MM" key of a post, taken from its publish date. */
+export function monthKey(post: { date: string }): string {
+  const date = postDate(post);
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+/** "2026-12" -> "2026 年 12 月". */
+function monthLabel(key: string): string {
+  const [year, month] = key.split('-');
+  return `${year} 年 ${Number(month)} 月`;
+}
+
+/** Every month that has articles, newest first. */
+export const archiveMonths: ArchiveMonth[] = (() => {
+  const map = new Map<string, number>();
+  for (const post of posts) {
+    const key = monthKey(post);
+    map.set(key, (map.get(key) ?? 0) + 1);
+  }
+  return [...map.entries()]
+    .map(([key, count]) => ({ key, label: monthLabel(key), count }))
+    .sort((a, b) => b.key.localeCompare(a.key));
+})();
+
+/** The articles of one month, newest first. */
+export function postsByMonth(key: string): BlogPost[] {
+  return posts.filter((post) => monthKey(post) === key);
+}
+
 /**
  * Split a list of articles into pages.
  *
@@ -294,6 +337,15 @@ export function gridPosts(list: BlogPost[]) {
   return list.map(gridPost);
 }
 
+/** The articles in the carousel on the home page: the five newest ones. */
+export const homeCarousel = gridPosts(posts.slice(0, 5));
+
+/** The articles listed on the home page: the newest twelve. */
+export const homePosts = gridPosts(posts.slice(0, 12));
+
+/** How many articles the whole site holds. */
+export const totalPosts = posts.length;
+
 /** Props for the featured block on /blog. */
 export const blogFeatured = {
   badge: 'Insights',
@@ -322,6 +374,14 @@ export function blogGridPage(page: number) {
   } satisfies ComponentProps<typeof BlogGrid>;
 }
 
+/** Props for the sidebar shown next to every article list. */
+export const blogSidebar = {
+  recent: gridPosts(posts.slice(0, 8)),
+  categories,
+  tags,
+  archives: archiveMonths,
+} satisfies ComponentProps<typeof BlogSidebar>;
+
 // /blog/<slug> page copy, built from a post in blog-posts.ts.
 
 /** Props for the article hero of one post. */
@@ -344,4 +404,33 @@ export function postHero(post: BlogPost) {
 /** Props for the article body of one post. */
 export function postBody(post: BlogPost) {
   return { blocks: post.blocks, headingSize: 'sm' } satisfies ComponentProps<typeof ArticleProse>;
+}
+
+/**
+ * The headings of one article, for the table of contents.
+ *
+ * The ids are generated with the same helper the article body uses, so the
+ * links in the table of contents always point at an existing anchor.
+ */
+export function postToc(post: BlogPost): { id: string; text: string }[] {
+  const headings = post.blocks.filter((block) => block.type === 'heading');
+  const ids = uniqueHeadingIds(headings.map((block) => block.text));
+  return headings.map((block, index) => ({ id: ids[index], text: block.text }));
+}
+
+/**
+ * Articles related to the given one: the same category first, then articles
+ * that share a tag. Used for the "相关推荐" block under an article.
+ */
+export function relatedPosts(post: BlogPost, limit = 4): BlogPost[] {
+  const sameCategory = posts.filter(
+    (other) => other.slug !== post.slug && other.categorySlug === post.categorySlug,
+  );
+  const sharedTag = posts.filter(
+    (other) =>
+      other.slug !== post.slug &&
+      other.categorySlug !== post.categorySlug &&
+      other.tags.some((tag) => post.tags.includes(tag)),
+  );
+  return [...sameCategory, ...sharedTag].slice(0, limit);
 }

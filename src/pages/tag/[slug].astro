@@ -1,0 +1,35 @@
+---
+// One page per tag: /tag/automation/, /tag/php/, ...
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import BlogArchive from '../../sections/blog-archive/BlogArchive.astro';
+import {
+  TERM_POSTS_PER_PAGE,
+  blogSidebar,
+  gridPosts,
+  paginate,
+  postsByTag,
+  tags,
+} from '../../content/blog';
+
+export function getStaticPaths() {
+  return tags.map((tag) => ({
+    params: { slug: tag.slug },
+    props: { tag, pages: paginate(postsByTag(tag.slug), TERM_POSTS_PER_PAGE) },
+  }));
+}
+
+const { tag, pages } = Astro.props;
+const description = `Articles tagged ${tag.name} — ${tag.count} posts in total.`;
+---
+
+<SiteLayout title={tag.name} description={description}>
+  <BlogArchive
+    title={tag.name}
+    posts={gridPosts(pages[0] ?? [])}
+    breadcrumb={[{ label: '首页', href: '/' }, { label: '标签' }, { label: tag.name }]}
+    currentPage={1}
+    totalPages={pages.length}
+    hrefFor={(page) => (page === 1 ? `/tag/${tag.slug}` : `/tag/${tag.slug}/page/${page}`)}
+    sidebar={blogSidebar}
+  />
+</SiteLayout>

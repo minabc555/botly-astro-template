@@ -13,14 +13,24 @@ import SiteFooter from '../sections/site-footer/SiteFooter.astro';
 import { footer, header, site } from '../data/site';
 
 export interface Props extends BaseProps {
+  /**
+   * Show the "Join Botly" call to action.
+   *
+   * Off by default: the site is a content site now, and the marketing block
+   * belongs on the pages that actually sell the product â /product, /pricing
+   * and the case studies.
+   */
   cta?: boolean;
+  /** Show the search box in the header. */
+  search?: boolean;
 }
 
-const { cta = true, ...seo } = Astro.props;
+const { cta = false, search = true, ...seo } = Astro.props;
 ---
 
 <BaseLayout {...seo}>
-  <SiteHeader slot="header" brand={site.name} {...header} />
+  {site.analytics && <script is:inline set:html={site.analytics} slot="head" />}
+  <SiteHeader slot="header" brand={site.name} {...header} search={search} />
   <slot />
   {cta && <CtaDashboard />}
   <SiteFooter slot="footer" brand={site.name} homeHref={header.homeHref} {...footer} />

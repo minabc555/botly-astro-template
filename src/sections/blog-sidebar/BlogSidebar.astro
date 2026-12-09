@@ -1,0 +1,111 @@
+---
+/**
+ * The sidebar of the article pages: recently published articles, the category
+ * list and the tag list.
+ *
+ * Every module is derived from the article data at build time, so the sidebar
+ * needs no database, no counting service and no request of its own — which is
+ * what keeps a page of articles cheap to serve even with a large archive.
+ */
+import type { GridPost } from '../blog-grid/content';
+
+export interface Props {
+  /** Recently published articles, newest first. */
+  recent?: GridPost[];
+  /** Categories with their article counts. */
+  categories?: { name: string; slug: string; count: number }[];
+  /** Tags with their article counts. */
+  tags?: { name: string; slug: string; count: number }[];
+  /** Months of the archive, newest first. */
+  archives?: { key: string; label: string; count: number }[];
+  /** How many articles the "recent" module shows. */
+  limit?: number;
+}
+
+const { recent = [], categories = [], tags = [], archives = [], limit = 8 } = Astro.props;
+const shown = recent.slice(0, limit);
+---
+
+<aside class="flex flex-col gap-6" aria-label="侧边栏">
+  {
+    shown.length > 0 && (
+      <section class="rounded-(--radius-card,1rem) bg-(--color-surface-2,#f8f9fb) p-5">
+        <h2 class="m-0 text-[1.0625rem] leading-[1.5rem] font-semibold tracking-[-0.4px]">最近发表</h2>
+        <ul class="m-0 mt-4 flex list-none flex-col gap-3 p-0">
+          {shown.map((post) => (
+            <li class="text-[0.875rem] leading-[1.5rem]">
+              <a
+                class="rounded-sm text-(--color-ink,#090c1c) no-underline transition-colors hover:text-(--color-accent,#4f46e5)"
+                href={post.href}
+              >
+                {post.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    categories.length > 0 && (
+      <section class="rounded-(--radius-card,1rem) bg-(--color-surface-2,#f8f9fb) p-5">
+        <h2 class="m-0 text-[1.0625rem] leading-[1.5rem] font-semibold tracking-[-0.4px]">分类</h2>
+        <ul class="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+          {categories.map((item) => (
+            <li>
+              <a
+                class="inline-flex items-center gap-1.5 rounded-full bg-(--color-surface,#f4f5f8) px-3 py-1 text-[0.8125rem] text-(--color-ink,#090c1c) no-underline transition-colors hover:bg-(--color-chip-from,#eef3fc)"
+                href={`/category/${item.slug}/`}
+              >
+                {item.name}
+                <span class="text-(--color-ink-muted,#6b7280)">{item.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  {
+    tags.length > 0 && (
+      <section class="rounded-(--radius-card,1rem) bg-(--color-surface-2,#f8f9fb) p-5">
+        <h2 class="m-0 text-[1.0625rem] leading-[1.5rem] font-semibold tracking-[-0.4px]">标签</h2>
+        <ul class="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+          {tags.map((item) => (
+            <li>
+              <a
+                class="inline-flex items-center gap-1.5 rounded-full bg-(--color-surface,#f4f5f8) px-3 py-1 text-[0.8125rem] text-(--color-ink,#090c1c) no-underline transition-colors hover:bg-(--color-chip-from,#eef3fc)"
+                href={`/tag/${item.slug}/`}
+              >
+                {item.name}
+                <span class="text-(--color-ink-muted,#6b7280)">{item.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  {
+    archives.length > 0 && (
+      <section class="rounded-(--radius-card,1rem) bg-(--color-surface-2,#f8f9fb) p-5">
+        <h2 class="m-0 text-[1.0625rem] leading-[1.5rem] font-semibold tracking-[-0.4px]">归档</h2>
+        <ul class="m-0 mt-4 flex list-none flex-col gap-2 p-0">
+          {archives.map((item) => (
+            <li class="flex items-center justify-between gap-2 text-[0.875rem] leading-[1.5rem]">
+              <a
+                class="rounded-sm text-(--color-ink,#090c1c) no-underline transition-colors hover:text-(--color-accent,#4f46e5)"
+                href={`/archive/${item.key}/`}
+              >
+                {item.label}
+              </a>
+              <span class="text-(--color-ink-muted,#6b7280)">{item.count}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</aside>

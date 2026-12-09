@@ -1,0 +1,103 @@
+---
+/**
+ * A cover carousel for the newest articles.
+ *
+ * Deliberately built on CSS scroll snapping plus a few lines of script
+ * instead of a carousel library: the reference theme ships a 126 KB slider
+ * for what is, in the end, a row of images. This version does the same job
+ * with no dependency, and it keeps working with the browser's own touch
+ * handling on phones.
+ */
+import type { GridPost } from '../blog-grid/content';
+
+export interface Props {
+  /** Slides to show, newest first. */
+  posts?: GridPost[];
+}
+
+const { posts = [] } = Astro.props;
+const slides = posts.slice(0, 5);
+---
+
+{
+  slides.length > 0 && (
+    <section class="relative" data-carousel aria-roledescription="carousel" aria-label="最新文章轮播">
+      <div class="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-1" data-track tabindex="0" aria-label="轮播内容">
+        {slides.map((post) => (
+          <article class="relative w-[84%] shrink-0 snap-start overflow-hidden rounded-(--radius-card,1rem) bg-(--color-surface,#f4f5f8) min-[810px]:w-[calc(50%-0.5rem)]">
+            <a class="group block" href={post.href}>
+              <img
+                class="aspect-[16/9] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"
+                src={post.image}
+                alt={post.imageAlt ?? ''}
+                width="800"
+                height="450"
+                loading="lazy"
+                decoding="async"
+              />
+              <div class="absolute inset-0 flex flex-col justify-end gap-1.5 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-5">
+                {post.category && (
+                  <span class="w-fit rounded-full bg-white/20 px-3 py-1 text-[0.75rem] text-white backdrop-blur-sm">
+                    {post.category}
+                  </span>
+                )}
+                <h3 class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.25rem] leading-[1.75rem] font-medium text-white min-[810px]:text-[1.5rem] min-[810px]:leading-[2.25rem]">
+                  {post.title}
+                </h3>
+                <p class="m-0 line-clamp-2 text-[0.875rem] leading-[1.5rem] text-white/80">{post.excerpt}</p>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        data-prev
+        class="absolute top-1/2 left-3 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-(--color-ink,#090c1c) shadow-lg transition-opacity hover:opacity-80 disabled:opacity-0 min-[810px]:flex"
+        aria-label="上一张"
+      >
+        ←
+      </button>
+      <button
+        type="button"
+        data-next
+        class="absolute top-1/2 right-3 hidden size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-(--color-ink,#090c1c) shadow-lg transition-opacity hover:opacity-80 disabled:opacity-0 min-[810px]:flex"
+        aria-label="下一张"
+      >
+        →
+      </button>
+    </section>
+  )
+}
+
+<script>
+  /**
+   * Move the carousel one slide at a time.
+   *
+   * The track uses scroll snapping, so scrolling by roughly one slide width
+   * lands exactly on the next slide — no measurement of the slides needed.
+   */
+  for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const track = root.querySelector<HTMLElement>('[data-track]');
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]');
+    const next = root.querySelector<HTMLButtonElement>('[data-next]');
+    if (!track) continue;
+
+    const slideWidth = () => {
+      const first = track.firstElementChild as HTMLElement | null;
+      return first ? first.getBoundingClientRect().width + 16 : track.clientWidth;
+    };
+
+    const sync = () => {
+      const max = track.scrollWidth - track.clientWidth - 1;
+      if (prev) prev.disabled = track.scrollLeft <= 1;
+      if (next) next.disabled = track.scrollLeft >= max;
+    };
+
+    prev?.addEventListener('click', () => track.scrollBy({ left: -slideWidth(), behavior: 'smooth' }));
+    next?.addEventListener('click', () => track.scrollBy({ left: slideWidth(), behavior: 'smooth' }));
+    track.addEventListener('scroll', sync, { passive: true });
+    sync();
+  }
+</script>

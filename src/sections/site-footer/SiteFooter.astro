@@ -42,6 +42,10 @@ export interface Props {
   copyright?: string;
   /** Legal links on the right of the copyright line; an empty list hides them. */
   legal?: Link[];
+  /** ICPå¤æ¡å·; an empty number hides it. */
+  icp?: { number: string; href?: string };
+  /** å¬å®å¤æ¡å·; an empty number hides it. */
+  police?: { number: string; href?: string };
   /** Text of the giant wordmark; empty hides it. Defaults to the brand. */
   wordmark?: string;
   /** Extra classes on the root element (layout only). */
@@ -57,6 +61,8 @@ const {
   columns = defaultColumns,
   copyright = defaultCopyright,
   legal = defaultLegal,
+  icp = { number: '', href: 'https://beian.miit.gov.cn/' },
+  police = { number: '', href: '' },
   wordmark = brand,
   class: className,
 } = Astro.props;
@@ -137,6 +143,25 @@ const linkClass = `text-base leading-[1.7] tracking-[-0.3px] text-(--color-ink-m
           )
         }
       </div>
+
+      {/* å¤æ¡å·ï¼å½åå¤æ¡çç¡¬æ§è¦æ±ï¼ä¹æ¯ç¾åº¦æ¶å½çä¿¡å·ä¹ä¸ã */}
+      {
+        (icp.number || police.number) && (
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[0.8125rem] text-(--color-ink-muted,#6b7280) max-[809.98px]:text-center">
+            {icp.number && (
+              <a class="rounded-sm no-underline hover:text-(--color-ink,#090c1c)" href={icp.href ?? 'https://beian.miit.gov.cn/'} rel="nofollow noopener" target="_blank">
+                {icp.number}
+              </a>
+            )}
+            {police.number && (
+              <a class="inline-flex items-center gap-1.5 rounded-sm no-underline hover:text-(--color-ink,#090c1c)" href={police.href || undefined} rel="nofollow noopener" target="_blank">
+                <img src="/beian.png" alt="å¬å®å¤æ¡å¾æ " width="16" height="16" loading="lazy" decoding="async" />
+                {police.number}
+              </a>
+            )}
+          </div>
+        )
+      }
       <!-- The wordmark has no scroll reveal: at the very end of the page it can stay below the reveal line. -->
       {
         wordmark && (

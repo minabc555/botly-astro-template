@@ -1,0 +1,47 @@
+---
+/**
+ * A breadcrumb trail.
+ *
+ * It also emits the matching BreadcrumbList structured data, so the trail is
+ * shown as a path in search results instead of a plain line of text.
+ */
+export interface Props {
+  /** The trail, from the site root to the current page. */
+  items: { label: string; href?: string }[];
+  /** Extra classes on the root element. */
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+const trail = items.filter((item) => item.label);
+---
+
+<nav class:list={['text-[0.8125rem] text-(--color-ink-muted,#6b7280)', className]} aria-label="面包屑">
+  <ol class="m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
+    {
+      trail.map((item, index) => (
+        <li class="flex items-center gap-1.5">
+          {item.href && index < trail.length - 1 ? (
+            <a class="rounded-sm text-(--color-ink-muted,#6b7280) no-underline transition-colors hover:text-(--color-accent,#4f46e5)" href={item.href}>
+              {item.label}
+            </a>
+          ) : (
+            <span class="text-(--color-ink,#090c1c)">{item.label}</span>
+          )}
+          {index < trail.length - 1 && <span aria-hidden="true">/</span>}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<script type="application/ld+json" is:inline set:html={JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: trail.map((item, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, Astro.site ?? 'https://example.com').href } : {}),
+  })),
+})} />

@@ -1,0 +1,45 @@
+---
+// Page N of a tag: /tag/automation/page/2, ...
+import SiteLayout from '../../../../layouts/SiteLayout.astro';
+import BlogArchive from '../../../../sections/blog-archive/BlogArchive.astro';
+import {
+  TERM_POSTS_PER_PAGE,
+  blogSidebar,
+  gridPosts,
+  paginate,
+  postsByTag,
+  tags,
+} from '../../../../content/blog';
+
+export function getStaticPaths() {
+  return tags.flatMap((tag) => {
+    const pages = paginate(postsByTag(tag.slug), TERM_POSTS_PER_PAGE);
+    // Page 1 lives at /tag/<slug>; only the rest need their own route.
+    return pages.slice(1).map((_, index) => ({
+      params: { slug: tag.slug, page: String(index + 2) },
+      props: { tag, pages },
+    }));
+  });
+}
+
+const { tag, pages } = Astro.props;
+const page = Number(Astro.params.page);
+const description = `Articles tagged ${tag.name} — page ${page}.`;
+---
+
+<SiteLayout title={`${tag.name} — Page ${page}`} description={description}>
+  <BlogArchive
+    title={`${tag.name} — Page ${page}`}
+    posts={gridPosts(pages[page - 1] ?? [])}
+    breadcrumb={[
+      { label: '首页', href: '/' },
+      { label: '标签' },
+      { label: tag.name, href: `/tag/${tag.slug}` },
+      { label: `第 ${page} 页` },
+    ]}
+    currentPage={page}
+    totalPages={pages.length}
+    hrefFor={(n) => (n === 1 ? `/tag/${tag.slug}` : `/tag/${tag.slug}/page/${n}`)}
+    sidebar={blogSidebar}
+  />
+</SiteLayout>

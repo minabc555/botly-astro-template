@@ -12,6 +12,7 @@ import SectionMotion from './SectionMotion';
 import QuoteMark from './QuoteMark.astro';
 import { reveal } from './reveal';
 import { sampleBlocks, type Block } from './content';
+import { uniqueHeadingIds } from '../../utils/slug';
 
 export type { Block } from './content';
 
@@ -22,11 +23,34 @@ export interface Props {
   blocks?: Block[];
   /** Heading style: 'sm' for blog posts (24px), 'lg' for case studies (36px, muted). */
   headingSize?: 'sm' | 'lg';
+  /**
+   * Classes on the inner column that holds the text.
+   *
+   * The default centres the body in a 63.5rem column. The article page sets
+   * its own width, because there the body sits in a grid cell next to the
+   * table of contents and the sidebar.
+   */
+  contentClass?: string;
+  /**
+   * Drop the root element's own padding.
+   *
+   * The article page sets this: there the body sits in a grid cell that
+   * already has its own padding, and the section's padding would only push
+   * the text out of alignment with the table of contents beside it.
+   */
+  bare?: boolean;
   /** Extra classes on the root element (layout only). */
   class?: string;
 }
 
-const { id, blocks = sampleBlocks, headingSize = 'sm', class: className } = Astro.props;
+const {
+  id,
+  blocks = sampleBlocks,
+  headingSize = 'sm',
+  contentClass = 'mx-auto max-w-[63.5rem]',
+  bare = false,
+  class: className,
+} = Astro.props;
 
 /** Heading look per `headingSize`. */
 const headingStyle = {
@@ -44,25 +68,40 @@ function spaceAbove(index: number): string {
 /** Body copy: 18px Inter in a softened ink. */
 const bodyText =
   'text-[1.125rem] leading-[1.9125rem] tracking-[-0.3px] text-[color-mix(in_srgb,var(--color-ink,#090c1c)_82%,white)]';
+
+/**
+ * Anchor id for every heading in the article.
+ *
+ * The table of contents links to these ids, and the headings themselves
+ * scroll to a comfortable distance below the sticky header, so a jump never
+ * hides the target under the navigation.
+ */
+const headingIds = uniqueHeadingIds(
+  blocks.filter((block) => block.type === 'heading').map((block) => block.text),
+);
+let headingIndex = 0;
 ---
 
 <section
   class:list={[
-    'bg-(--color-bg,#ffffff) px-5 pb-[61px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) min-[810px]:pb-[130px]',
+    'bg-(--color-bg,#ffffff) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)',
+    bare ? '' : 'px-5 pb-[61px] min-[810px]:pb-[130px]',
     className,
   ]}
   data-section="botly-article-prose"
   id={id}
 >
-  <div class="mx-auto max-w-[63.5rem]">
+  <div class={contentClass}>
     {
       blocks.map((block, index) => {
         const spacing = spaceAbove(index);
-        if (block.type === 'heading')
+        if (block.type === 'heading') {
+          const id = headingIds[headingIndex++];
           return (
             <h2
+              id={id}
               class:list={[
-                'm-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) font-medium',
+                'm-0 scroll-mt-24 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) font-medium',
                 headingStyle[headingSize],
                 spacing,
                 reveal.rise,
@@ -72,6 +111,7 @@ const bodyText =
               {block.text}
             </h2>
           );
+        }
         if (block.type === 'code')
           return (
             <div class:list={['relative', spacing, reveal.rise]} data-enter>

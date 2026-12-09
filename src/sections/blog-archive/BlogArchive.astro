@@ -1,0 +1,56 @@
+---
+/**
+ * The archive layout: a breadcrumb, the article list and the sidebar.
+ *
+ * Every article list on the site uses it — the blog archive, a category and a
+ * tag — so the two-column arrangement and the trail stay identical, and a
+ * crawler sees the same shape on every page of the archive.
+ */
+import BlogGrid from '../blog-grid/BlogGrid.astro';
+import BlogSidebar from '../blog-sidebar/BlogSidebar.astro';
+import BlogBreadcrumb from '../blog-breadcrumb/BlogBreadcrumb.astro';
+import type { GridPost } from '../blog-grid/content';
+
+export interface Props {
+  /** Heading above the list. */
+  title: string;
+  /** Articles on this page. */
+  posts: GridPost[];
+  /** The trail from the site root to this page. */
+  breadcrumb: { label: string; href?: string }[];
+  /** Current page, 1-based. Omit to hide the pagination. */
+  currentPage?: number;
+  /** Total number of pages. */
+  totalPages?: number;
+  /** Builds the href for a page number. */
+  hrefFor?: (page: number) => string;
+  /** Data for the sidebar modules. */
+  sidebar?: {
+    recent?: GridPost[];
+    categories?: { name: string; slug: string; count: number }[];
+    tags?: { name: string; slug: string; count: number }[];
+  };
+}
+
+const { title, posts, breadcrumb, currentPage, totalPages, hrefFor, sidebar } = Astro.props;
+---
+
+<section class="bg-(--color-bg,#ffffff) px-5 pb-[62px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pb-[131px]">
+  <div class="mx-auto max-w-(--container-site,76.5rem)">
+    <BlogBreadcrumb items={breadcrumb} />
+    <div class="mt-8 grid gap-10 min-[1100px]:grid-cols-[minmax(0,1fr)_276px]">
+      <div class="min-w-0">
+        <BlogGrid
+          title={title}
+          posts={posts}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          hrefFor={hrefFor}
+        />
+      </div>
+      <div class="min-[1100px]:pt-[3.5rem]">
+        <BlogSidebar {...(sidebar ?? {})} />
+      </div>
+    </div>
+  </div>
+</section>

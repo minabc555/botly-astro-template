@@ -1,38 +1,108 @@
 ---
-// Home page: every section of the landing page, contact form and FAQ included.
-// Copy: src/content/home.ts and src/content/shared.ts.
+// Home page: the content-site form.
+//
+// A carousel with the newest articles, the category shortcuts and the article
+// stream beside the sidebar. The old marketing landing page moved to
+// /product.
 import SiteLayout from '../layouts/SiteLayout.astro';
-import HeroDashboard from '../sections/hero-dashboard/HeroDashboard.astro';
-import LogoStrip from '../sections/logo-strip/LogoStrip.astro';
-import ProblemCards from '../sections/problem-cards/ProblemCards.astro';
-import SolutionGrid from '../sections/solution-grid/SolutionGrid.astro';
-import SolutionRows from '../sections/solution-rows/SolutionRows.astro';
-import PricingPlans from '../sections/pricing-plans/PricingPlans.astro';
-import TestimonialMarquee from '../sections/testimonial-marquee/TestimonialMarquee.astro';
-import InsightCards from '../sections/insight-cards/InsightCards.astro';
-import ContactSplit from '../sections/contact-split/ContactSplit.astro';
-import FaqAccordion from '../sections/faq-accordion/FaqAccordion.astro';
-import { hero } from '../content/home';
-import { logos } from '../content/shared';
-import { problem } from '../content/home';
-import { solutionGrid } from '../content/home';
-import { solutionRows } from '../content/home';
-import { pricing } from '../content/home';
-import { testimonials } from '../content/home';
-import { insights } from '../content/home';
-import { contact } from '../content/home';
-import { faq } from '../content/shared';
+import BlogCarousel from '../sections/blog-carousel/BlogCarousel.astro';
+import BlogGrid from '../sections/blog-grid/BlogGrid.astro';
+import BlogSidebar from '../sections/blog-sidebar/BlogSidebar.astro';
+import { site, footer } from '../data/site';
+import {
+  categories,
+  homeCarousel,
+  homePosts,
+  blogSidebar,
+  tags,
+  totalPosts,
+} from '../content/blog';
+
+const description = `${site.name} ââ ææ¯æç¨ãè¡ä¸è§å¯ä¸å¯å¤ç¨æ¹æ¡çéåï¼å± ${totalPosts} ç¯æç« ã`;
 ---
 
-<SiteLayout>
-  <HeroDashboard {...hero} />
-  <LogoStrip {...logos} />
-  <ProblemCards {...problem} />
-  <SolutionGrid {...solutionGrid} />
-  <SolutionRows {...solutionRows} />
-  <PricingPlans {...pricing} />
-  <TestimonialMarquee {...testimonials} />
-  <InsightCards {...insights} />
-  <ContactSplit {...contact} />
-  <FaqAccordion {...faq} />
+<SiteLayout title={site.name} description={description} cta={false}>
+  <!-- Site intro: the name, one line about the site and the numbers. -->
+  <section class="bg-(--color-bg,#ffffff) px-5 pt-[48px] pb-[30px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pt-[72px]">
+    <div class="mx-auto max-w-(--container-site,76.5rem)">
+      <p class="m-0 text-[0.875rem] tracking-[0.5px] text-(--color-ink-muted,#6b7280) uppercase">Content Site</p>
+      <h1 class="m-0 mt-3 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[2.925rem] font-medium tracking-[-1.5px] min-[810px]:text-[3rem] min-[810px]:leading-[3.9rem]">
+        {site.name}
+      </h1>
+      <p class="m-0 mt-4 max-w-[46rem] text-[1.0625rem] leading-[1.9rem] text-(--color-ink-muted,#484d67)">
+        {footer.blurb}
+      </p>
+      <dl class="m-0 mt-7 flex flex-wrap gap-x-10 gap-y-3 p-0">
+        {
+          [
+            { label: 'æç« ', value: totalPosts },
+            { label: 'åç±»', value: categories.length },
+            { label: 'æ ç­¾', value: tags.length },
+          ].map((item) => (
+            <div>
+              <dt class="m-0 text-[0.8125rem] text-(--color-ink-muted,#6b7280)">{item.label}</dt>
+              <dd class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.75rem] leading-[2.25rem] font-medium tracking-[-1px]">
+                {item.value}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- The carousel: the newest articles. -->
+  <section class="bg-(--color-bg,#ffffff) px-5 pb-[30px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pb-[42px]">
+    <div class="mx-auto max-w-(--container-site,76.5rem)">
+      <BlogCarousel posts={homeCarousel} />
+    </div>
+  </section>
+
+  <!-- The category shortcuts. -->
+  {
+    categories.length > 0 && (
+      <section id="categories" class="scroll-mt-24 bg-(--color-bg,#ffffff) px-5 pb-[42px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pb-[62px]">
+        <div class="mx-auto max-w-(--container-site,76.5rem)">
+          <h2 class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[2.25rem] font-medium tracking-[-1px]">
+            åç±»
+          </h2>
+          <ul class="m-0 mt-4 flex list-none flex-wrap gap-2.5 p-0">
+            {categories.map((category) => (
+              <li>
+                <a
+                  class="inline-flex items-center gap-2 rounded-full bg-(--color-surface-2,#f8f9fb) px-4 py-2 text-[0.9375rem] text-(--color-ink,#090c1c) no-underline transition-colors hover:bg-(--color-chip-from,#eef3fc)"
+                  href={`/category/${category.slug}/`}
+                >
+                  {category.name}
+                  <span class="text-[0.8125rem] text-(--color-ink-muted,#6b7280)">{category.count}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- The article stream beside the sidebar. -->
+  <section class="bg-(--color-bg,#ffffff) px-5 pb-[62px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pb-[131px]">
+    <div class="mx-auto max-w-(--container-site,76.5rem)">
+      <div class="grid gap-10 min-[1100px]:grid-cols-[minmax(0,1fr)_276px]">
+        <div class="min-w-0">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[2.925rem] font-medium tracking-[-1.5px]">
+              ææ°æç« 
+            </h2>
+            <a class="rounded-sm text-[0.9375rem] text-(--color-ink-muted,#6b7280) no-underline hover:text-(--color-accent,#4f46e5)" href="/blog">
+              æ¥çå¨é¨ â
+            </a>
+          </div>
+          <BlogGrid title="" posts={homePosts} headingLevel="h2" />
+        </div>
+        <div class="min-[1100px]:pt-[3.5rem]">
+          <BlogSidebar {...blogSidebar} />
+        </div>
+      </div>
+    </div>
+  </section>
 </SiteLayout>

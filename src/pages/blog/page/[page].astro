@@ -2,8 +2,8 @@
 // Page N of the blog archive: /blog/page/2, /blog/page/3, ...
 // One static page per page of articles, so the archive stays crawlable.
 import SiteLayout from '../../../layouts/SiteLayout.astro';
-import BlogGrid from '../../../sections/blog-grid/BlogGrid.astro';
-import { blogGridPage, totalPostPages } from '../../../content/blog';
+import BlogArchive from '../../../sections/blog-archive/BlogArchive.astro';
+import { blogGridPage, blogSidebar, totalPostPages } from '../../../content/blog';
 
 export function getStaticPaths() {
   // Page 1 lives at /blog; only the rest need their own route.
@@ -17,10 +17,13 @@ const description = `Marketing automation notes, guides and tips from the Botly 
 ---
 
 <SiteLayout title={`Blog — Page ${page}`} description={description}>
-  <BlogGrid
-    {...blogGridPage(page)}
+  <BlogArchive
+    title={`Recent Posts — Page ${page}`}
+    posts={blogGridPage(page).posts}
+    breadcrumb={[{ label: '首页', href: '/' }, { label: '博客', href: '/blog' }, { label: `第 ${page} 页` }]}
     currentPage={page}
     totalPages={totalPostPages}
     hrefFor={(n) => (n === 1 ? '/blog' : `/blog/page/${n}`)}
+    sidebar={blogSidebar}
   />
 </SiteLayout>

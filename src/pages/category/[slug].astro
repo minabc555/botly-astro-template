@@ -1,0 +1,37 @@
+---
+// One page per category: /category/growth/, /category/tech/, ...
+// The articles of a category are paginated like the main archive, so a
+// category with hundreds of articles still loads in one small page.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import BlogArchive from '../../sections/blog-archive/BlogArchive.astro';
+import {
+  TERM_POSTS_PER_PAGE,
+  blogSidebar,
+  categories,
+  gridPosts,
+  paginate,
+  postsByCategory,
+} from '../../content/blog';
+
+export function getStaticPaths() {
+  return categories.map((category) => ({
+    params: { slug: category.slug },
+    props: { category, pages: paginate(postsByCategory(category.slug), TERM_POSTS_PER_PAGE) },
+  }));
+}
+
+const { category, pages } = Astro.props;
+const description = `Articles filed under ${category.name} — ${category.count} posts in total.`;
+---
+
+<SiteLayout title={category.name} description={description}>
+  <BlogArchive
+    title={category.name}
+    posts={gridPosts(pages[0] ?? [])}
+    breadcrumb={[{ label: '首页', href: '/' }, { label: '分类' }, { label: category.name }]}
+    currentPage={1}
+    totalPages={pages.length}
+    hrefFor={(page) => (page === 1 ? `/category/${category.slug}` : `/category/${category.slug}/page/${page}`)}
+    sidebar={blogSidebar}
+  />
+</SiteLayout>

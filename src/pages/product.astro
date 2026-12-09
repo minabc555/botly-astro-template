@@ -1,0 +1,42 @@
+---
+// The product page: every section of the original landing page, contact form
+// and FAQ included.
+// Copy: src/content/home.ts and src/content/shared.ts.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import HeroDashboard from '../sections/hero-dashboard/HeroDashboard.astro';
+import LogoStrip from '../sections/logo-strip/LogoStrip.astro';
+import ProblemCards from '../sections/problem-cards/ProblemCards.astro';
+import SolutionGrid from '../sections/solution-grid/SolutionGrid.astro';
+import SolutionRows from '../sections/solution-rows/SolutionRows.astro';
+import PricingPlans from '../sections/pricing-plans/PricingPlans.astro';
+import TestimonialMarquee from '../sections/testimonial-marquee/TestimonialMarquee.astro';
+import InsightCards from '../sections/insight-cards/InsightCards.astro';
+import ContactSplit from '../sections/contact-split/ContactSplit.astro';
+import FaqAccordion from '../sections/faq-accordion/FaqAccordion.astro';
+import { hero } from '../content/home';
+import { logos } from '../content/shared';
+import { problem } from '../content/home';
+import { solutionGrid } from '../content/home';
+import { solutionRows } from '../content/home';
+import { pricing } from '../content/home';
+import { testimonials } from '../content/home';
+import { insights } from '../content/home';
+import { contact } from '../content/home';
+import { faq } from '../content/shared';
+
+const description =
+  'Botly is a marketing automation workspace: lead tracking, email campaigns, CRM connections and social planning in one place.';
+---
+
+<SiteLayout title="Product" description={description} cta>
+  <HeroDashboard {...hero} />
+  <LogoStrip {...logos} />
+  <ProblemCards {...problem} />
+  <SolutionGrid {...solutionGrid} />
+  <SolutionRows {...solutionRows} />
+  <PricingPlans {...pricing} />
+  <TestimonialMarquee {...testimonials} />
+  <InsightCards {...insights} />
+  <ContactSplit {...contact} />
+  <FaqAccordion {...faq} />
+</SiteLayout>

@@ -1,0 +1,45 @@
+---
+// Page N of a category: /category/growth/page/2, ...
+import SiteLayout from '../../../../layouts/SiteLayout.astro';
+import BlogArchive from '../../../../sections/blog-archive/BlogArchive.astro';
+import {
+  TERM_POSTS_PER_PAGE,
+  blogSidebar,
+  categories,
+  gridPosts,
+  paginate,
+  postsByCategory,
+} from '../../../../content/blog';
+
+export function getStaticPaths() {
+  return categories.flatMap((category) => {
+    const pages = paginate(postsByCategory(category.slug), TERM_POSTS_PER_PAGE);
+    // Page 1 lives at /category/<slug>; only the rest need their own route.
+    return pages.slice(1).map((_, index) => ({
+      params: { slug: category.slug, page: String(index + 2) },
+      props: { category, pages },
+    }));
+  });
+}
+
+const { category, pages } = Astro.props;
+const page = Number(Astro.params.page);
+const description = `Articles filed under ${category.name} — page ${page}.`;
+---
+
+<SiteLayout title={`${category.name} — Page ${page}`} description={description}>
+  <BlogArchive
+    title={`${category.name} — Page ${page}`}
+    posts={gridPosts(pages[page - 1] ?? [])}
+    breadcrumb={[
+      { label: '首页', href: '/' },
+      { label: '分类' },
+      { label: category.name, href: `/category/${category.slug}` },
+      { label: `第 ${page} 页` },
+    ]}
+    currentPage={page}
+    totalPages={pages.length}
+    hrefFor={(n) => (n === 1 ? `/category/${category.slug}` : `/category/${category.slug}/page/${n}`)}
+    sidebar={blogSidebar}
+  />
+</SiteLayout>
