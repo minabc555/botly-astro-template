@@ -23,6 +23,8 @@ export interface BlogPost {
   excerpt: string;
   /** Publish date as shown. */
   date: string;
+  /** Publish date as an ISO 8601 string (timezone-independent). */
+  publishedAt: string;
   cover: Photo;
   author: PostAuthor;
   /** Article body, in reading order. */
@@ -50,6 +52,33 @@ function resolvePhoto(key: string): Photo {
   return (people as Record<string, Photo>)[key] ?? people.glasses;
 }
 
+/**
+ * Convert the display date ("09 Dec, 2026") to a Date.
+ *
+ * `new Date('09 Dec, 2026')` is parsed in the *build machine's* local timezone,
+ * so the same article would land on a different day depending on where the
+ * build ran (local machine vs Cloudflare's UTC builders). Parsing the parts by
+ * hand and pinning noon UTC keeps the date identical everywhere, and noon
+ * rather than midnight leaves a 12-hour margin on either side of the
+ * date line.
+ */
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+export function postDate(post: { date: string }): Date {
+  const match = post.date.match(/(\d{1,2})\s+([A-Za-z]{3})[a-z]*\s*,?\s*(\d{4})/);
+  if (!match) return new Date(post.date);
+  const day = Number(match[1]);
+  const month = MONTHS.indexOf(match[2].toLowerCase());
+  const year = Number(match[3]);
+  if (month < 0 || Number.isNaN(day) || Number.isNaN(year)) return new Date(post.date);
+  return new Date(Date.UTC(year, month, day, 12, 0, 0));
+}
+
+/** The post's publish date as an ISO 8601 string, for feeds and sitemaps. */
+export function postDateISO(post: { date: string }): string {
+  return postDate(post).toISOString();
+}
+
 /** All posts, newest first. The first one is the featured post on /blog. */
 /** Only public posts are published; drafts (status: 'draft') stay hidden. */
 export const posts: BlogPost[] = postsData.posts.filter((p) => p.status !== 'draft').map((p) => ({
@@ -58,6 +87,7 @@ export const posts: BlogPost[] = postsData.posts.filter((p) => p.status !== 'dra
   titleLines: p.titleLines,
   excerpt: p.excerpt,
   date: p.date,
+  publishedAt: postDateISO(p),
   cover: resolveCover(p.cover),
   author: { name: p.author.name, role: p.author.role, photo: resolvePhoto(p.author.photo) },
   blocks: p.blocks as Block[],
@@ -73,6 +103,41 @@ export function postCover(post: BlogPost, width: number, height: number): string
 
 const [featured, ...recent] = posts;
 
+/** Articles shown per page in the blog list. */
+export const POSTS_PER_PAGE = 12;
+
+/** The post featured at the top of /blog (the newest one). */
+export const featuredPost = featured;
+
+/**
+ * The article grid is paginated. Rendering every article into one page made
+ * /blog grow with the archive — a few thousand articles produced a multi-
+ * megabyte HTML file that browsers could not open.
+ */
+export const paginatedPosts = (() => {
+  const pages: (typeof posts)[] = [];
+  for (let i = 0; i < recent.length; i += POSTS_PER_PAGE) {
+    pages.push(recent.slice(i, i + POSTS_PER_PAGE));
+  }
+  return pages;
+})();
+
+/** Total number of list pages (at least one, even when there are no articles). */
+export const totalPostPages = Math.max(1, paginatedPosts.length);
+
+/** One grid card for a post. */
+function gridPost(post: BlogPost) {
+  return {
+    href: `/blog/${post.slug}`,
+    date: post.date,
+    title: post.title,
+    excerpt: post.excerpt,
+    image: postCover(post, 1104, 680),
+    imageAlt: post.cover.alt,
+  };
+}
+
+/** Props for the featured block on /blog. */
 export const blogFeatured = {
   badge: 'Insights',
   title: 'News & Notes',
@@ -86,17 +151,19 @@ export const blogFeatured = {
   },
 } satisfies ComponentProps<typeof BlogFeatured>;
 
+/** Props for the article grid on /blog (page 1). */
 export const blogGrid = {
   title: 'Recent Posts',
-  posts: recent.map((post) => ({
-    href: `/blog/${post.slug}`,
-    date: post.date,
-    title: post.title,
-    excerpt: post.excerpt,
-    image: postCover(post, 1104, 680),
-    imageAlt: post.cover.alt,
-  })),
+  posts: (paginatedPosts[0] ?? []).map(gridPost),
 } satisfies ComponentProps<typeof BlogGrid>;
+
+/** Props for the article grid on /blog/page/N. */
+export function blogGridPage(page: number) {
+  return {
+    title: 'Recent Posts',
+    posts: (paginatedPosts[page - 1] ?? []).map(gridPost),
+  } satisfies ComponentProps<typeof BlogGrid>;
+}
 
 // /blog/<slug> page copy, built from a post in blog-posts.ts.
 
