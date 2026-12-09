@@ -1,12 +1,21 @@
 ---
 // Blog index. Posts: src/content/blog.ts.
+// The article list is paginated — see src/content/blog.ts for the page size.
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import BlogFeatured from '../../sections/blog-featured/BlogFeatured.astro';
 import BlogGrid from '../../sections/blog-grid/BlogGrid.astro';
-import { blogFeatured, blogGrid } from '../../content/blog';
+import { blogFeatured, blogGrid, totalPostPages } from '../../content/blog';
+
+const description =
+  'Marketing automation notes, guides and tips from the Botly team. Browse the full archive of articles.';
 ---
 
-<SiteLayout title="Blog" description="Marketing automation notes, guides and tips from the Botly team.">
+<SiteLayout title="Blog" description={description}>
   <BlogFeatured {...blogFeatured} />
-  <BlogGrid {...blogGrid} />
+  <BlogGrid
+    {...blogGrid}
+    currentPage={1}
+    totalPages={totalPostPages}
+    hrefFor={(page) => (page === 1 ? '/blog' : `/blog/page/${page}`)}
+  />
 </SiteLayout>
