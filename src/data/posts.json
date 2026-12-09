@@ -113,7 +113,15 @@
           "type": "paragraph",
           "text": "目字加一笔可以构成以下汉字：自：在“目”字的基础上加上一笔，将横线延长并封口，就形成了“自”字。这个字在汉语中表示自己、自主等意思。且：在“目”字的基础上，在横线下方加上一竖，就形成了“且”字。这个字常用来表示并列、递进或者让步等关系。"
         }
-      ]
+      ],
+      "category": "知识问答",
+      "categorySlug": "zhishi",
+      "tags": [
+        "汉字",
+        "造句"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "6666",
@@ -212,7 +220,15 @@
           "type": "paragraph",
           "text": "4、身体过于肥胖，不仅会影响外在的形象，同时还不会使我们的身体健康，俗话说心急吃不了热豆腐，一口吃不下一个胖子，因此平时如果想要多加注意的话，或许身体发出来的肥胖信号能够很容易的被我们察觉。"
         }
-      ]
+      ],
+      "category": "知识问答",
+      "categorySlug": "zhishi",
+      "tags": [
+        "健康",
+        "饮食"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "8888",
@@ -355,7 +371,15 @@
           "type": "paragraph",
           "text": "我是茉莉花，我是纯洁的代表，我是爱情的象征，我是热情好客的花。"
         }
-      ]
+      ],
+      "category": "知识问答",
+      "categorySlug": "zhishi",
+      "tags": [
+        "造句",
+        "自我认知"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "making-marketing-automation-work",
@@ -414,7 +438,15 @@
             "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
           ]
         }
-      ]
+      ],
+      "category": "增长营销",
+      "categorySlug": "growth",
+      "tags": [
+        "自动化",
+        "营销"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "email-flows-that-convert",
@@ -473,7 +505,15 @@
             "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
           ]
         }
-      ]
+      ],
+      "category": "增长营销",
+      "categorySlug": "growth",
+      "tags": [
+        "邮件营销",
+        "转化率"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "ai-agents-and-lead-scoring",
@@ -532,7 +572,15 @@
             "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
           ]
         }
-      ]
+      ],
+      "category": "增长营销",
+      "categorySlug": "growth",
+      "tags": [
+        "AI",
+        "线索管理"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "crm-sync-for-teams",
@@ -591,7 +639,15 @@
             "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
           ]
         }
-      ]
+      ],
+      "category": "技术实践",
+      "categorySlug": "tech",
+      "tags": [
+        "CRM",
+        "团队协作"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "stress-free-social-scheduling",
@@ -650,7 +706,15 @@
             "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
           ]
         }
-      ]
+      ],
+      "category": "技术实践",
+      "categorySlug": "tech",
+      "tags": [
+        "社交媒体",
+        "自动化"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "automation-habits-of-fast-startups",
@@ -709,7 +773,15 @@
             "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
           ]
         }
-      ]
+      ],
+      "category": "增长营销",
+      "categorySlug": "growth",
+      "tags": [
+        "自动化",
+        "效率"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "smarter-audience-segments",
@@ -768,7 +840,15 @@
             "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
           ]
         }
-      ]
+      ],
+      "category": "增长营销",
+      "categorySlug": "growth",
+      "tags": [
+        "用户分群",
+        "数据分析"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "personal-mobile-campaigns",
@@ -827,7 +907,15 @@
             "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
           ]
         }
-      ]
+      ],
+      "category": "增长营销",
+      "categorySlug": "growth",
+      "tags": [
+        "移动端",
+        "个性化"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "data-driven-growth-workflows",
@@ -886,7 +974,15 @@
             "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
           ]
         }
-      ]
+      ],
+      "category": "技术实践",
+      "categorySlug": "tech",
+      "tags": [
+        "数据分析",
+        "增长"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "my-first-post",
@@ -927,7 +1023,14 @@
           "type": "quote",
           "text": "这里是一句加粗引用的话。"
         }
-      ]
+      ],
+      "category": "成长笔记",
+      "categorySlug": "notes",
+      "tags": [
+        "随笔"
+      ],
+      "views": 0,
+      "comments": 0
     },
     {
       "slug": "my-second-post",
@@ -977,7 +1080,14 @@
           "type": "quote",
           "text": "这里放一句想强调的重点。"
         }
-      ]
+      ],
+      "category": "成长笔记",
+      "categorySlug": "notes",
+      "tags": [
+        "随笔"
+      ],
+      "views": 0,
+      "comments": 0
     }
   ]
 }

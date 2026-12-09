@@ -9,6 +9,20 @@ export interface GridPost {
   /** Cover photo URL; without it the card shows a neutral tinted slot. */
   image?: string;
   imageAlt?: string;
+  /** Main category, shown as a label above the title. */
+  category?: string;
+  /** Link to the category page. */
+  categoryHref?: string;
+  /** Tags, listed under the excerpt. */
+  tags?: string[];
+  /** Author name, shown in the meta row. */
+  authorName?: string;
+  /** Author avatar URL for the meta row. */
+  authorPhoto?: string;
+  /** View count for the meta row. */
+  views?: number;
+  /** Comment count for the meta row. */
+  comments?: number;
 }
 
 /** Sample posts used when no `posts` are passed. */

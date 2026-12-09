@@ -24,6 +24,7 @@
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import https from 'node:https';
 
 const PROXY_PREFIX = '/api/gh-proxy';
 const GH_ORIGIN = 'https://api.github.com';
@@ -84,6 +85,58 @@ function readBody(req) {
     req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
+}
+
+/**
+ * 向 GitHub 发一个请求。
+ *
+ * 这里用 Node 原生的 https 而不是全局 fetch：dev server 里全局 fetch 会被
+ * 框架改写，实测出现过瞬时失败（代理返回 502，而同一时刻用命令行请求却是
+ * 正常的）。原生 https 的行为稳定，也便于精确设置超时。
+ *
+ * @param {string} path 已经带查询串的路径
+ * @param {{ method: string, headers: Record<string,string>, body?: Buffer }} options
+ * @returns {Promise<{ status: number, headers: Record<string,any>, body: Buffer }>}
+ */
+function requestUpstream(path, options) {
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      GH_ORIGIN + path,
+      { method: options.method, headers: options.headers, timeout: 60000 },
+      (res) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () =>
+          resolve({ status: res.statusCode || 502, headers: res.headers, body: Buffer.concat(chunks) })
+        );
+      }
+    );
+    req.on('timeout', () => req.destroy(new Error('请求 GitHub 超时')));
+    req.on('error', reject);
+    if (options.body && options.body.length) req.write(options.body);
+    req.end();
+  });
+}
+
+/**
+ * 带重试的请求。
+ *
+ * 到 GitHub 的偶发失败（连接重置、TLS 抖动）不该让后台弹一个"保存失败"，
+ * 所以这里重试两次再放弃。
+ */
+async function requestWithRetry(path, options, attempts = 3) {
+  let lastError;
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      return await requestUpstream(path, options);
+    } catch (e) {
+      lastError = e;
+      if (attempt < attempts - 1) {
+        await new Promise((resolve) => setTimeout(resolve, 400 * (attempt + 1)));
+      }
+    }
+  }
+  throw lastError;
 }
 
 export function ghProxyPlugin() {
@@ -152,20 +205,18 @@ export function ghProxyPlugin() {
         }
 
         try {
-          const upstream = await fetch(GH_ORIGIN + rest, {
+          const upstream = await requestWithRetry(rest, {
             method: req.method,
             headers,
             body: body && body.length ? body : undefined,
           });
 
-          const payload = Buffer.from(await upstream.arrayBuffer());
           res.statusCode = upstream.status;
-          const upstreamType = upstream.headers.get('content-type');
-          res.setHeader('Content-Type', upstreamType || 'application/json; charset=utf-8');
+          res.setHeader('Content-Type', upstream.headers['content-type'] || 'application/json; charset=utf-8');
           // 透传限流信息，前端可以据此提示用户稍后再试。
-          const remaining = upstream.headers.get('x-ratelimit-remaining');
+          const remaining = upstream.headers['x-ratelimit-remaining'];
           if (remaining) res.setHeader('X-RateLimit-Remaining', remaining);
-          res.end(payload);
+          res.end(upstream.body);
         } catch (e) {
           res.statusCode = 502;
           res.setHeader('Content-Type', 'application/json; charset=utf-8');

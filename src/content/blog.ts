@@ -29,6 +29,16 @@ export interface BlogPost {
   author: PostAuthor;
   /** Article body, in reading order. */
   blocks: Block[];
+  /** Main category, shown on cards and used to group articles. */
+  category: string;
+  /** URL identifier of the category, e.g. "tutorial" -> /category/tutorial/. */
+  categorySlug: string;
+  /** Tags, shown on cards and collected into the tag list. */
+  tags: string[];
+  /** View count. Purely informational — it carries no SEO weight. */
+  views: number;
+  /** Comment count. Purely informational — it carries no SEO weight. */
+  comments: number;
 }
 
 /** Sample author kept for other sections that import it. */
@@ -79,23 +89,158 @@ export function postDateISO(post: { date: string }): string {
   return postDate(post).toISOString();
 }
 
+/**
+ * The shape of one article in src/data/posts.json.
+ *
+ * The file is written by the admin panel, so the newer fields (category,
+ * tags, counters) may be missing on articles created before they existed.
+ * Typing them as optional here keeps the defaults in `posts` meaningful
+ * instead of a type error.
+ */
+interface RawPost {
+  slug: string;
+  title: string;
+  titleLines: string[];
+  excerpt: string;
+  date: string;
+  cover: string;
+  author: { name: string; role: string; photo: string };
+  status?: string;
+  category?: string;
+  categorySlug?: string;
+  tags?: string[];
+  views?: number;
+  comments?: number;
+  blocks: Block[];
+}
+
 /** All posts, newest first. The first one is the featured post on /blog. */
 /** Only public posts are published; drafts (status: 'draft') stay hidden. */
-export const posts: BlogPost[] = postsData.posts.filter((p) => p.status !== 'draft').map((p) => ({
-  slug: p.slug,
-  title: p.title,
-  titleLines: p.titleLines,
-  excerpt: p.excerpt,
-  date: p.date,
-  publishedAt: postDateISO(p),
-  cover: resolveCover(p.cover),
-  author: { name: p.author.name, role: p.author.role, photo: resolvePhoto(p.author.photo) },
-  blocks: p.blocks as Block[],
-}));
+export const posts: BlogPost[] = (postsData.posts as unknown as RawPost[])
+  .filter((p) => p.status !== 'draft')
+  .map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    titleLines: p.titleLines,
+    excerpt: p.excerpt,
+    date: p.date,
+    publishedAt: postDateISO(p),
+    cover: resolveCover(p.cover),
+    author: { name: p.author.name, role: p.author.role, photo: resolvePhoto(p.author.photo) },
+    blocks: p.blocks as Block[],
+    // 新字段全部可选：老文章没有这些值时给出默认值，不需要回头补数据。
+    category: p.category ?? '未分类',
+    categorySlug: p.categorySlug ?? 'uncategorized',
+    tags: p.tags ?? [],
+    views: p.views ?? 0,
+    comments: p.comments ?? 0,
+  }));
 
 /** Cover URL for a post at the given size. */
 export function postCover(post: BlogPost, width: number, height: number): string {
   return unsplash(post.cover.id, width, height);
+}
+
+// ---------- 分类与标签 ----------
+
+/** A category shown on cards and used to group articles. */
+export interface CategoryInfo {
+  /** Display name, e.g. "技术教程". */
+  name: string;
+  /** URL identifier, e.g. "tutorial" -> /category/tutorial/. */
+  slug: string;
+  /** How many articles carry this category. */
+  count: number;
+}
+
+/** A tag, collected from every article that carries it. */
+export interface TagInfo {
+  name: string;
+  slug: string;
+  count: number;
+}
+
+/**
+ * A short, stable hash used to build a URL slug for names that contain no
+ * ASCII characters (a Chinese tag has no meaningful Latin transliteration
+ * without pulling in a pinyin library).
+ */
+function hashSlug(name: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < name.length; i++) {
+    h ^= name.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+/**
+ * Turn a category or tag name into a URL slug.
+ *
+ * Latin names become readable slugs ("PHP" -> "php"). Names without any
+ * ASCII characters fall back to a short hash, so they still get a stable
+ * address instead of an empty one.
+ */
+export function termSlug(name: string): string {
+  const ascii = name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  return ascii || 't' + hashSlug(name);
+}
+
+/** Every category in use, most articles first. */
+export const categories: CategoryInfo[] = (() => {
+  const map = new Map<string, CategoryInfo>();
+  for (const post of posts) {
+    const slug = post.categorySlug || termSlug(post.category);
+    const existing = map.get(slug);
+    if (existing) existing.count += 1;
+    else map.set(slug, { name: post.category, slug, count: 1 });
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+})();
+
+/** Every tag in use, most used first. */
+export const tags: TagInfo[] = (() => {
+  const map = new Map<string, TagInfo>();
+  for (const post of posts) {
+    for (const tag of post.tags) {
+      const slug = termSlug(tag);
+      const existing = map.get(slug);
+      if (existing) existing.count += 1;
+      else map.set(slug, { name: tag, slug, count: 1 });
+    }
+  }
+  return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+})();
+
+/** The articles of one category, newest first. */
+export function postsByCategory(slug: string): BlogPost[] {
+  return posts.filter((post) => (post.categorySlug || termSlug(post.category)) === slug);
+}
+
+/** The articles carrying one tag, newest first. */
+export function postsByTag(slug: string): BlogPost[] {
+  return posts.filter((post) => post.tags.some((tag) => termSlug(tag) === slug));
+}
+
+/** Articles shown per page on a category or tag page. */
+export const TERM_POSTS_PER_PAGE = 12;
+
+/**
+ * Split a list of articles into pages.
+ *
+ * The blog list needs this for the same reason: rendering every article into
+ * one page produced a multi-megabyte HTML file that browsers could not open.
+ */
+export function paginate<T>(items: T[], perPage: number): T[][] {
+  const pages: T[][] = [];
+  for (let i = 0; i < items.length; i += perPage) {
+    pages.push(items.slice(i, i + perPage));
+  }
+  return pages;
 }
 // Excerpts sized to wrap to two lines on desktop and phone.
 
@@ -134,7 +279,19 @@ function gridPost(post: BlogPost) {
     excerpt: post.excerpt,
     image: postCover(post, 1104, 680),
     imageAlt: post.cover.alt,
+    category: post.category,
+    categoryHref: `/category/${post.categorySlug || termSlug(post.category)}/`,
+    tags: post.tags,
+    authorName: post.author.name,
+    authorPhoto: unsplash(post.author.photo.id, 64, 64),
+    views: post.views,
+    comments: post.comments,
   };
+}
+
+/** The same card props, for a list of posts on any page. */
+export function gridPosts(list: BlogPost[]) {
+  return list.map(gridPost);
 }
 
 /** Props for the featured block on /blog. */

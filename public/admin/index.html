@@ -119,6 +119,9 @@
   .block-head .mv:hover { color: var(--brand); border-color: var(--brand); }
   .block textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; outline: none; min-height: 66px; resize: vertical; background: var(--surface); }
   .block textarea:focus { border-color: var(--brand); }
+  .block textarea.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; line-height: 1.6; min-height: 120px; white-space: pre; overflow-x: auto; }
+  .block-head select.b-lang { width: 92px; }
+  .form-row input[type=number] { flex: 1; min-width: 0; }
   .add-blocks { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 
   .editor-actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
@@ -241,6 +244,31 @@
           <select id="f_cover" onchange="updateCoverPreview()"></select>
           <img id="coverPreview" class="cover-preview" alt="封面预览">
         </div>
+        <div class="row">
+          <div class="form-row">
+            <label>分类 <span class="tip">用于分类页；可从已有分类里选</span></label>
+            <input type="text" id="f_category" list="categoryOptions" placeholder="例如：技术教程">
+            <datalist id="categoryOptions"></datalist>
+          </div>
+          <div class="form-row">
+            <label>分类网址标识 <span class="tip">英文小写，文章地址是 /category/它/</span></label>
+            <input type="text" id="f_categorySlug" placeholder="tech">
+          </div>
+        </div>
+        <div class="row">
+          <div class="form-row">
+            <label>标签 <span class="tip">多个标签用英文逗号分隔</span></label>
+            <input type="text" id="f_tags" list="tagOptions" placeholder="自动化, 效率">
+            <datalist id="tagOptions"></datalist>
+          </div>
+          <div class="form-row">
+            <label>阅读量 / 评论数 <span class="tip">只影响观感，不影响收录</span></label>
+            <div style="display:flex;gap:8px;">
+              <input type="number" id="f_views" min="0" value="0" placeholder="阅读量">
+              <input type="number" id="f_comments" min="0" value="0" placeholder="评论数">
+            </div>
+          </div>
+        </div>
         <div class="form-row">
           <label>发布状态 <span class="tip">草稿不会显示在网站上</span></label>
           <select id="f_status">
@@ -258,6 +286,7 @@
           <button class="btn btn-ghost btn-sm" onclick="addBlock('heading')">+ 小标题</button>
           <button class="btn btn-ghost btn-sm" onclick="addBlock('list')">+ 列表</button>
           <button class="btn btn-ghost btn-sm" onclick="addBlock('quote')">+ 引用</button>
+          <button class="btn btn-ghost btn-sm" onclick="addBlock('code')">+ 代码</button>
         </div>
       </div>
 
@@ -517,6 +546,7 @@ async function fetchPostsRaw() {
 async function loadPosts() {
   try {
     posts = await fetchPostsRaw();
+    refreshTermOptions();
     renderList();
   } catch (e) {
     showToast(e.message, 'err');
@@ -628,6 +658,28 @@ function initCoverSelect() {
   sel.innerHTML = Object.keys(COVERS).map(k => `<option value="${k}">${COVERS[k].name}</option>`).join('');
 }
 
+/**
+ * 用已有文章里出现过的分类和标签填充下拉建议，方便统一命名。
+ */
+function refreshTermOptions() {
+  const cats = new Map();
+  const tags = new Set();
+  for (const p of posts) {
+    if (p.category) cats.set(p.category, p.categorySlug || '');
+    for (const t of (p.tags || [])) tags.add(t);
+  }
+  const catList = document.getElementById('categoryOptions');
+  if (catList) {
+    catList.innerHTML = [...cats.keys()].map(c =>
+      `<option value="${escapeHtml(c)}">${escapeHtml(cats.get(c) ? '（' + cats.get(c) + '）' : '')}</option>`
+    ).join('');
+  }
+  const tagList = document.getElementById('tagOptions');
+  if (tagList) {
+    tagList.innerHTML = [...tags].map(t => `<option value="${escapeHtml(t)}"></option>`).join('');
+  }
+}
+
 function newPost() {
   isNew = true; editingIndex = -1;
   document.getElementById('editorTitle').textContent = '新建文章';
@@ -637,6 +689,11 @@ function newPost() {
   document.getElementById('f_date').value = new Date().toISOString().slice(0,10);
   document.getElementById('f_author').value = '小李';
   document.getElementById('f_status').value = 'public';
+  document.getElementById('f_category').value = '';
+  document.getElementById('f_categorySlug').value = '';
+  document.getElementById('f_tags').value = '';
+  document.getElementById('f_views').value = '0';
+  document.getElementById('f_comments').value = '0';
   initCoverSelect();
   document.getElementById('f_cover').value = 'rocket';
   updateCoverPreview();
@@ -656,6 +713,11 @@ function editPost(i) {
   document.getElementById('f_date').value = parseDate(p.date);
   document.getElementById('f_author').value = p.author && p.author.name ? p.author.name : '小李';
   document.getElementById('f_status').value = getStatus(p);
+  document.getElementById('f_category').value = p.category || '';
+  document.getElementById('f_categorySlug').value = p.categorySlug || '';
+  document.getElementById('f_tags').value = (p.tags || []).join(', ');
+  document.getElementById('f_views').value = String(p.views || 0);
+  document.getElementById('f_comments').value = String(p.comments || 0);
   initCoverSelect();
   document.getElementById('f_cover').value = p.cover;
   updateCoverPreview();
@@ -681,30 +743,49 @@ function updateCoverPreview() {
 }
 
 /* ---------- 正文块编辑器 ---------- */
+const BLOCK_TYPES = { paragraph:'段落', heading:'小标题', list:'列表', quote:'引用', code:'代码' };
+const CODE_LANGS = ['text','php','js','python','html','css','sql','bash','json','yaml'];
+
 function setBlocks(blocks) {
   const el = document.getElementById('blockList');
   el.innerHTML = '';
-  blocks.forEach(b => addBlock(b.type, b.type === 'list' ? (b.items || []).join('\n') : (b.text || '')));
+  blocks.forEach(b => addBlock(b.type, b.type === 'list' ? (b.items || []).join('\n') : (b.text || ''), b.lang));
 }
-function addBlock(type, value) {
+function addBlock(type, value, lang) {
   const el = document.getElementById('blockList');
   const div = document.createElement('div');
   div.className = 'block';
-  const types = { paragraph:'段落', heading:'小标题', list:'列表', quote:'引用' };
-  const placeholder = type === 'list' ? '每行一个要点' : (type === 'heading' ? '输入小标题' : '输入正文内容');
+  div.dataset.type = type;
+  const placeholder = type === 'list' ? '每行一个要点'
+    : type === 'heading' ? '输入小标题'
+    : type === 'code' ? '在这里粘贴代码'
+    : '输入正文内容';
   div.innerHTML = `
     <div class="block-head">
-      <select class="b-type">
-        ${Object.keys(types).map(k => `<option value="${k}" ${k===type?'selected':''}>${types[k]}</option>`).join('')}
+      <select class="b-type" onchange="syncBlockType(this)">
+        ${Object.keys(BLOCK_TYPES).map(k => `<option value="${k}" ${k===type?'selected':''}>${BLOCK_TYPES[k]}</option>`).join('')}
+      </select>
+      <select class="b-lang" ${type==='code'?'':'style="display:none"'}>
+        ${CODE_LANGS.map(l => `<option value="${l}" ${l===(lang||'text')?'selected':''}>${l}</option>`).join('')}
       </select>
       <span class="spacer"></span>
       <button type="button" class="mv" onclick="moveBlock(this,-1)" title="上移">↑</button>
       <button type="button" class="mv" onclick="moveBlock(this,1)" title="下移">↓</button>
       <button type="button" class="mv" onclick="removeBlock(this)" title="删除">✕</button>
     </div>
-    <textarea class="b-text" placeholder="${placeholder}">${escapeHtml(value == null ? '' : value)}</textarea>
+    <textarea class="b-text${type==='code'?' mono':''}" placeholder="${placeholder}" spellcheck="false">${escapeHtml(value == null ? '' : value)}</textarea>
   `;
   el.appendChild(div);
+}
+/** 切换块类型时，同步语言下拉与等宽样式的显隐。 */
+function syncBlockType(select) {
+  const block = select.closest('.block');
+  const isCode = select.value === 'code';
+  const lang = block.querySelector('.b-lang');
+  const text = block.querySelector('.b-text');
+  if (lang) lang.style.display = isCode ? '' : 'none';
+  if (text) text.classList.toggle('mono', isCode);
+  block.dataset.type = select.value;
 }
 function moveBlock(btn, dir) {
   const block = btn.closest('.block');
@@ -721,8 +802,16 @@ function collectBlocks() {
     if (type === 'list') {
       return { type: 'list', items: val.split('\n').map(s => s.trim()).filter(s => s) };
     }
+    if (type === 'code') {
+      const langEl = b.querySelector('.b-lang');
+      return { type: 'code', code: val.replace(/\s+$/, ''), lang: langEl ? langEl.value : 'text' };
+    }
     return { type, text: val.trim() };
-  }).filter(b => b.type === 'list' ? b.items.length : b.text);
+  }).filter(b => {
+    if (b.type === 'list') return b.items.length > 0;
+    if (b.type === 'code') return b.code.length > 0;
+    return !!b.text;
+  });
 }
 
 /* ---------- 保存 / 删除 ---------- */
@@ -733,6 +822,18 @@ function readForm() {
   if (!slug) throw new Error('请填写网址标识 slug');
   if (!/^[a-z0-9-]+$/.test(slug)) throw new Error('slug 只能用英文小写、数字和连字符');
   const author = document.getElementById('f_author').value.trim() || '小李';
+  const category = document.getElementById('f_category').value.trim() || '未分类';
+  const rawSlug = document.getElementById('f_categorySlug').value.trim().toLowerCase();
+  const categorySlug = rawSlug || termSlug(category);
+  if (!/^[a-z0-9-]+$/.test(categorySlug)) {
+    throw new Error('分类网址标识只能用英文小写、数字和连字符（当前填的是「' + categorySlug + '」）');
+  }
+  const tags = document.getElementById('f_tags').value
+    .split(/[,，]/)
+    .map(s => s.trim())
+    .filter(Boolean);
+  const views = Math.max(0, parseInt(document.getElementById('f_views').value, 10) || 0);
+  const comments = Math.max(0, parseInt(document.getElementById('f_comments').value, 10) || 0);
   return {
     slug,
     title,
@@ -742,8 +843,30 @@ function readForm() {
     cover: document.getElementById('f_cover').value,
     author: { name: author, role: '作者', photo: 'glasses' },
     status: document.getElementById('f_status').value,
+    category,
+    categorySlug,
+    tags,
+    views,
+    comments,
     blocks: collectBlocks()
   };
+}
+/**
+ * 分类或标签的网址标识。
+ *
+ * 与 src/content/blog.ts 里的 termSlug 保持一致：英文名直接转成可读的小写
+ * 连字符形式；纯中文的名字没有可靠的音译（不引拼音库），用一个短哈希兜底，
+ * 保证地址稳定可用。
+ */
+function termSlug(name) {
+  const ascii = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (ascii) return ascii;
+  let h = 2166136261;
+  for (let i = 0; i < name.length; i++) {
+    h ^= name.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return 't' + (h >>> 0).toString(36);
 }
 function splitTitle(title) {
   if (title.length <= 13) return [title];
@@ -980,6 +1103,11 @@ function doImport() {
   document.getElementById('f_date').value = new Date().toISOString().slice(0,10);
   document.getElementById('f_author').value = '小李';
   document.getElementById('f_status').value = 'draft';
+  document.getElementById('f_category').value = '';
+  document.getElementById('f_categorySlug').value = '';
+  document.getElementById('f_tags').value = '';
+  document.getElementById('f_views').value = '0';
+  document.getElementById('f_comments').value = '0';
   initCoverSelect();
   document.getElementById('f_cover').value = 'rocket';
   updateCoverPreview();

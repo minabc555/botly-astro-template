@@ -1,15 +1,17 @@
 /**
  * Article body blocks and the section's sample copy.
  *
- * A page passes its own `blocks` array: paragraphs, headings, numbered lists
- * and pull quotes, in reading order. The section lays them out in one narrow
- * column with the spacing of the design.
+ * A page passes its own `blocks` array: paragraphs, headings, numbered lists,
+ * pull quotes and code, in reading order. The section lays them out in one
+ * narrow column with the spacing of the design.
  */
 export type Block =
   | { type: 'paragraph'; text: string }
   | { type: 'heading'; text: string }
   | { type: 'list'; items: string[] }
-  | { type: 'quote'; text: string };
+  | { type: 'quote'; text: string }
+  /** A code sample. `lang` is the language tag used for colouring. */
+  | { type: 'code'; code: string; lang: string };
 
 /** Sample article used when no `blocks` are passed. */
 export const sampleBlocks: Block[] = [

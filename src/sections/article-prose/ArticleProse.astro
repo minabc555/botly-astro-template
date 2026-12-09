@@ -72,6 +72,17 @@ const bodyText =
               {block.text}
             </h2>
           );
+        if (block.type === 'code')
+          return (
+            <div class:list={['relative', spacing, reveal.rise]} data-enter>
+              <pre class="m-0 overflow-x-auto rounded-(--radius-card,1rem) bg-[#101728] p-5 pt-8 text-[0.9375rem] leading-[1.75rem] text-[#dbe3f4]">
+                <code class={`language-${block.lang}`}>{block.code}</code>
+              </pre>
+              <span class="absolute top-2.5 right-3 rounded bg-white/10 px-2 py-0.5 text-[0.6875rem] tracking-[0.5px] text-[#8fa0bf] uppercase">
+                {block.lang}
+              </span>
+            </div>
+          );
         if (block.type === 'list')
           return (
             <ol class:list={['m-0 list-decimal pl-[23px]', bodyText, spacing]}>
