@@ -27,7 +27,7 @@ const props = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <SeoHead {...props} />
-    {/* ç»è®¡èæ¬ç­èªå®ä¹åå®¹ï¼ç± SiteLayout ä» src/data/site.ts ä¼ å¥ã */}
+    {/* 统计脚本等自定义内容，由 SiteLayout 从 src/data/site.ts 传入。 */}
     <slot name="head" />
   </head>
   <body class="flex min-h-dvh flex-col antialiased">

@@ -18,14 +18,14 @@ import {
   totalPosts,
 } from '../content/blog';
 
-const description = `${site.name} ââ ææ¯æç¨ãè¡ä¸è§å¯ä¸å¯å¤ç¨æ¹æ¡çéåï¼å± ${totalPosts} ç¯æç« ã`;
+const description = `${site.name} —— 技术教程、行业观察与可复用方案的集合，共 ${totalPosts} 篇文章。`;
 ---
 
-<SiteLayout title={site.name} description={description} cta={false}>
+<SiteLayout description={description}>
   <!-- Site intro: the name, one line about the site and the numbers. -->
   <section class="bg-(--color-bg,#ffffff) px-5 pt-[48px] pb-[30px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pt-[72px]">
     <div class="mx-auto max-w-(--container-site,76.5rem)">
-      <p class="m-0 text-[0.875rem] tracking-[0.5px] text-(--color-ink-muted,#6b7280) uppercase">Content Site</p>
+      <p class="m-0 text-[0.9375rem] tracking-[0.3px] text-(--color-ink-muted,#6b7280)">{site.tagline}</p>
       <h1 class="m-0 mt-3 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[2.925rem] font-medium tracking-[-1.5px] min-[810px]:text-[3rem] min-[810px]:leading-[3.9rem]">
         {site.name}
       </h1>
@@ -35,9 +35,9 @@ const description = `${site.name} ââ ææ¯æç¨ãè�
       <dl class="m-0 mt-7 flex flex-wrap gap-x-10 gap-y-3 p-0">
         {
           [
-            { label: 'æç« ', value: totalPosts },
-            { label: 'åç±»', value: categories.length },
-            { label: 'æ ç­¾', value: tags.length },
+            { label: '文章', value: totalPosts },
+            { label: '分类', value: categories.length },
+            { label: '标签', value: tags.length },
           ].map((item) => (
             <div>
               <dt class="m-0 text-[0.8125rem] text-(--color-ink-muted,#6b7280)">{item.label}</dt>
@@ -64,7 +64,7 @@ const description = `${site.name} ââ ææ¯æç¨ãè�
       <section id="categories" class="scroll-mt-24 bg-(--color-bg,#ffffff) px-5 pb-[42px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pb-[62px]">
         <div class="mx-auto max-w-(--container-site,76.5rem)">
           <h2 class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[2.25rem] font-medium tracking-[-1px]">
-            åç±»
+            分类
           </h2>
           <ul class="m-0 mt-4 flex list-none flex-wrap gap-2.5 p-0">
             {categories.map((category) => (
@@ -91,10 +91,10 @@ const description = `${site.name} ââ ææ¯æç¨ãè�
         <div class="min-w-0">
           <div class="flex items-baseline justify-between gap-4">
             <h2 class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[2.925rem] font-medium tracking-[-1.5px]">
-              ææ°æç« 
+              最新文章
             </h2>
             <a class="rounded-sm text-[0.9375rem] text-(--color-ink-muted,#6b7280) no-underline hover:text-(--color-accent,#4f46e5)" href="/blog">
-              æ¥çå¨é¨ â
+              查看全部 →
             </a>
           </div>
           <BlogGrid title="" posts={homePosts} headingLevel="h2" />
