@@ -57,12 +57,41 @@
 
   /* Post list */
   .post-list { display: flex; flex-direction: column; gap: 10px; }
-  .post-row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: flex; align-items: center; gap: 14px; }
+  .post-row { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
   .post-row img { width: 84px; height: 54px; object-fit: cover; border-radius: 6px; background: #eee; flex-shrink: 0; }
   .post-row .info { flex: 1; min-width: 0; }
   .post-row .info .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .post-row .info .m { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .post-row .acts { display: flex; gap: 8px; flex-shrink: 0; }
+  .post-row .acts { display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .post-row input[type=checkbox] { width: 17px; height: 17px; cursor: pointer; flex-shrink: 0; accent-color: var(--brand); }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; margin-left: 8px; vertical-align: middle; }
+  .badge.public { background: var(--ok-bg); color: var(--ok); }
+  .badge.draft { background: #fef3c7; color: #b45309; }
+
+  /* Tabs / filter bar */
+  .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .tabs button { background: none; border: none; padding: 10px 16px; color: var(--muted); font-weight: 600; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button.active { color: var(--brand); border-bottom-color: var(--brand); }
+  .list-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .list-tools .grow { flex: 1; }
+
+  /* Pagination */
+  .pager { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; flex-wrap: wrap; }
+  .pager button { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 7px 13px; color: var(--ink); }
+  .pager button:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+  .pager button:disabled { opacity: .45; cursor: not-allowed; }
+  .pager button.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .pager .page-info { color: var(--muted); font-size: 13px; margin: 0 6px; }
+
+  /* Modal */
+  .modal-mask { position: fixed; inset: 0; background: rgba(20,25,40,.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-mask.show { display: flex; }
+  .modal { background: var(--surface); border-radius: 14px; padding: 24px; width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; box-shadow: 0 12px 40px rgba(0,0,0,.2); }
+  .modal h3 { margin: 0 0 6px; font-size: 18px; }
+  .modal p.desc { color: var(--muted); font-size: 13px; margin: 0 0 16px; line-height: 1.6; }
+  .modal textarea { width: 100%; min-height: 260px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; outline: none; resize: vertical; font-size: 14px; line-height: 1.6; }
+  .modal textarea:focus { border-color: var(--brand); }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; }
 
   /* Editor */
   #editor { display: none; }
@@ -147,9 +176,29 @@
           <h2>所有文章 <span class="status" id="countStatus"></span></h2>
           <div class="status">保存后约 1-3 分钟自动上线</div>
         </div>
-        <button class="btn btn-primary" onclick="newPost()">+ 新建文章</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" onclick="openImport()">导入文章</button>
+          <button class="btn btn-primary" onclick="newPost()">+ 新建文章</button>
+        </div>
       </div>
+
+      <div class="tabs">
+        <button id="tabAll" class="active" onclick="switchTab('all')">全部</button>
+        <button id="tabPublic" onclick="switchTab('public')">已公开</button>
+        <button id="tabDraft" onclick="switchTab('draft')">草稿箱</button>
+      </div>
+
+      <div class="list-tools">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this.checked)"> 全选本页
+        </label>
+        <button class="btn btn-danger btn-sm" id="batchDelBtn" onclick="batchDelete()" style="display:none;">批量删除</button>
+        <span class="grow"></span>
+        <span class="status" id="pageStatus"></span>
+      </div>
+
       <div class="post-list" id="postList"></div>
+      <div class="pager" id="pager"></div>
     </div>
 
     <!-- 编辑视图 -->
@@ -190,6 +239,13 @@
           <select id="f_cover" onchange="updateCoverPreview()"></select>
           <img id="coverPreview" class="cover-preview" alt="封面预览">
         </div>
+        <div class="form-row">
+          <label>发布状态 <span class="tip">草稿不会显示在网站上</span></label>
+          <select id="f_status">
+            <option value="public">公开（立即上线）</option>
+            <option value="draft">草稿（仅自己可见）</option>
+          </select>
+        </div>
       </div>
 
       <div class="field">
@@ -208,6 +264,19 @@
         <button class="btn btn-danger btn-sm" id="deleteBtn" onclick="deletePost()" style="display:none;">删除这篇文章</button>
         <span class="save-msg" id="saveMsg"></span>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 导入文章弹窗 -->
+<div class="modal-mask" id="importModal">
+  <div class="modal">
+    <h3>导入文章</h3>
+    <p class="desc">把整篇文章粘贴进来，系统自动识别标题、段落、小标题和列表，填入编辑器。<br>识别规则：第 1 行作为标题；以「#」「##」或「一、」「1.」开头、或短句独立成行的作为小标题；以「-」「•」开头的连续行合并为列表；其余为段落。</p>
+    <textarea id="importText" placeholder="在这里粘贴整篇文章...&#10;&#10;我的文章标题&#10;&#10;第一段正文内容...&#10;&#10;## 小标题&#10;小标题下的正文...&#10;&#10;- 列表项一&#10;- 列表项二"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeImport()">取消</button>
+      <button class="btn btn-primary" onclick="doImport()">识别并导入</button>
     </div>
   </div>
 </div>
@@ -238,6 +307,12 @@ let token = localStorage.getItem(TOKEN_KEY) || '';
 let posts = [];
 let editingIndex = -1;
 let isNew = false;
+
+/* 列表筛选 / 分页 / 批量选择 */
+let currentTab = 'all';          // all | public | draft
+let currentPage = 1;
+const PAGE_SIZE = 8;
+let selectedSlugs = new Set();
 
 function authHeaders() {
   return { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' };
@@ -367,26 +442,100 @@ async function loadPosts() {
   }
 }
 
+function getStatus(p) { return p.status === 'draft' ? 'draft' : 'public'; }
+
+function filteredPosts() {
+  if (currentTab === 'all') return posts;
+  return posts.filter(p => getStatus(p) === currentTab);
+}
+
 function renderList() {
   const list = document.getElementById('postList');
-  document.getElementById('countStatus').textContent = '（共 ' + posts.length + ' 篇）';
-  if (!posts.length) {
-    list.innerHTML = '<div class="empty">还没有文章，点右上角「新建文章」开始吧</div>';
-    return;
+  const filtered = filteredPosts();
+  const totalPublic = posts.filter(p => getStatus(p) === 'public').length;
+  const totalDraft = posts.filter(p => getStatus(p) === 'draft').length;
+  document.getElementById('countStatus').textContent =
+    '（共 ' + posts.length + ' 篇 · 公开 ' + totalPublic + ' · 草稿 ' + totalDraft + '）';
+
+  // 标签高亮
+  ['all','public','draft'].forEach(t => {
+    document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('active', t === currentTab);
+  });
+
+  // 分页
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const pagePosts = filtered.slice(start, start + PAGE_SIZE);
+
+  selectedSlugs.clear();
+  document.getElementById('selectAll').checked = false;
+  document.getElementById('batchDelBtn').style.display = 'none';
+
+  if (!filtered.length) {
+    list.innerHTML = '<div class="empty">' +
+      (currentTab === 'draft' ? '草稿箱是空的。新建文章时选「草稿」即可存到这里。' :
+       currentTab === 'public' ? '还没有公开的文章。' : '还没有文章，点右上角「新建文章」开始吧') + '</div>';
+  } else {
+    list.innerHTML = pagePosts.map((p) => {
+      const realIdx = posts.indexOf(p);
+      const st = getStatus(p);
+      return `
+      <div class="post-row">
+        <input type="checkbox" class="row-check" data-slug="${escapeHtml(p.slug)}" onchange="onRowCheck()">
+        <img src="${coverThumb(p.cover)}" alt="">
+        <div class="info">
+          <div class="t">${escapeHtml(p.title)}<span class="badge ${st}">${st === 'draft' ? '草稿' : '公开'}</span></div>
+          <div class="m">${escapeHtml(p.date)} &nbsp;·&nbsp; /blog/${escapeHtml(p.slug)}</div>
+        </div>
+        <div class="acts">
+          ${st === 'draft' ? `<button class="btn btn-ghost btn-sm" onclick="publishPost(${realIdx})">发布</button>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="editPost(${realIdx})">编辑</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete(${realIdx})">删除</button>
+        </div>
+      </div>`;
+    }).join('');
   }
-  list.innerHTML = posts.map((p, i) => `
-    <div class="post-row">
-      <img src="${coverThumb(p.cover)}" alt="">
-      <div class="info">
-        <div class="t">${escapeHtml(p.title)}</div>
-        <div class="m">${escapeHtml(p.date)} &nbsp;·&nbsp; /blog/${escapeHtml(p.slug)}</div>
-      </div>
-      <div class="acts">
-        <button class="btn btn-ghost btn-sm" onclick="editPost(${i})">编辑</button>
-        <button class="btn btn-danger btn-sm" onclick="confirmDelete(${i})">删除</button>
-      </div>
-    </div>
-  `).join('');
+
+  renderPager(filtered.length, totalPages);
+}
+
+function renderPager(total, totalPages) {
+  const pager = document.getElementById('pager');
+  document.getElementById('pageStatus').textContent =
+    '第 ' + currentPage + ' / ' + totalPages + ' 页 · 本筛选共 ' + total + ' 篇';
+  if (totalPages <= 1) { pager.innerHTML = ''; return; }
+  let html = `<button onclick="gotoPage(${currentPage-1})" ${currentPage===1?'disabled':''}>上一页</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    html += `<button class="${i===currentPage?'active':''}" onclick="gotoPage(${i})">${i}</button>`;
+  }
+  html += `<button onclick="gotoPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>下一页</button>`;
+  pager.innerHTML = html;
+}
+
+function gotoPage(n) {
+  const totalPages = Math.max(1, Math.ceil(filteredPosts().length / PAGE_SIZE));
+  currentPage = Math.max(1, Math.min(n, totalPages));
+  renderList();
+  window.scrollTo(0, 0);
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  currentPage = 1;
+  renderList();
+}
+
+function onRowCheck() {
+  const checks = Array.from(document.querySelectorAll('.row-check'));
+  selectedSlugs = new Set(checks.filter(c => c.checked).map(c => c.dataset.slug));
+  document.getElementById('batchDelBtn').style.display = selectedSlugs.size ? 'inline-block' : 'none';
+  document.getElementById('selectAll').checked = checks.length > 0 && selectedSlugs.size === checks.length;
+}
+
+function toggleSelectAll(checked) {
+  document.querySelectorAll('.row-check').forEach(c => { c.checked = checked; });
+  onRowCheck();
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -406,11 +555,13 @@ function newPost() {
   document.getElementById('f_excerpt').value = '';
   document.getElementById('f_date').value = new Date().toISOString().slice(0,10);
   document.getElementById('f_author').value = '小李';
+  document.getElementById('f_status').value = 'public';
   initCoverSelect();
   document.getElementById('f_cover').value = 'rocket';
   updateCoverPreview();
   setBlocks([{ type: 'paragraph', text: '' }]);
   document.getElementById('deleteBtn').style.display = 'none';
+  document.getElementById('saveBtn').textContent = '保存文章';
   document.getElementById('saveMsg').textContent = '';
   showEditor();
 }
@@ -423,11 +574,13 @@ function editPost(i) {
   document.getElementById('f_excerpt').value = p.excerpt;
   document.getElementById('f_date').value = parseDate(p.date);
   document.getElementById('f_author').value = p.author && p.author.name ? p.author.name : '小李';
+  document.getElementById('f_status').value = getStatus(p);
   initCoverSelect();
   document.getElementById('f_cover').value = p.cover;
   updateCoverPreview();
   setBlocks(p.blocks || []);
   document.getElementById('deleteBtn').style.display = 'inline-block';
+  document.getElementById('saveBtn').textContent = getStatus(p) === 'draft' ? '保存草稿' : '保存并发布';
   document.getElementById('saveMsg').textContent = '';
   showEditor();
 }
@@ -507,6 +660,7 @@ function readForm() {
     date: formatDate(document.getElementById('f_date').value),
     cover: document.getElementById('f_cover').value,
     author: { name: author, role: '作者', photo: 'glasses' },
+    status: document.getElementById('f_status').value,
     blocks: collectBlocks()
   };
 }
@@ -573,7 +727,8 @@ async function savePost() {
     if (isNew) posts.shift();
     else if (editingIndex >= 0) posts[editingIndex] = posts[editingIndex];
   } finally {
-    btn.disabled = false; btn.textContent = '保存并发布';
+    btn.disabled = false;
+    btn.textContent = post && post.status === 'draft' ? '保存草稿' : '保存并发布';
   }
 }
 
@@ -596,6 +751,119 @@ async function deletePostAt(i) {
 }
 function deletePost() {
   if (editingIndex >= 0) confirmDelete(editingIndex);
+}
+
+/* ---------- 发布草稿 ---------- */
+async function publishPost(i) {
+  const p = posts[i];
+  if (!p) return;
+  if (!confirm('确定发布文章「' + p.title + '」吗？发布后会显示在网站上。')) return;
+  p.status = 'public';
+  try {
+    await commitPosts('后台发布文章：' + p.title.slice(0,30));
+    await loadPosts();
+    showToast('已发布，约 1-3 分钟后上线', 'ok');
+  } catch (e) {
+    p.status = 'draft';
+    showToast(e.message, 'err');
+  }
+}
+
+/* ---------- 批量删除 ---------- */
+async function batchDelete() {
+  if (!selectedSlugs.size) return;
+  const names = posts.filter(p => selectedSlugs.has(p.slug)).map(p => p.title);
+  if (!confirm('确定删除选中的 ' + names.length + ' 篇文章吗？此操作不可撤销。\n\n' + names.slice(0,6).join('\n') + (names.length>6?'\n…':''))) return;
+  const backup = posts.slice();
+  posts = posts.filter(p => !selectedSlugs.has(p.slug));
+  selectedSlugs.clear();
+  try {
+    await commitPosts('后台批量删除 ' + names.length + ' 篇文章');
+    await loadPosts();
+    showToast('已删除 ' + names.length + ' 篇', 'ok');
+  } catch (e) {
+    posts = backup;
+    showToast(e.message, 'err');
+    renderList();
+  }
+}
+
+/* ---------- 导入文章：自动识别标题/段落/小标题/列表 ---------- */
+function openImport() {
+  document.getElementById('importText').value = '';
+  document.getElementById('importModal').classList.add('show');
+}
+function closeImport() {
+  document.getElementById('importModal').classList.remove('show');
+}
+function isHeadingLine(line) {
+  const s = line.trim();
+  if (/^#{1,6}\s+/.test(s)) return true;           // markdown # / ##
+  if (/^[一二三四五六七八九十]+[、.]/.test(s)) return true; // 一、二、
+  if (/^\d+[、.]\s*\S/.test(s) && s.length <= 30) return true; // 1. / 1、
+  if (/^第[一二三四五六七八九十\d]+[章节部分篇]/.test(s)) return true;
+  return false;
+}
+function parseArticle(raw) {
+  const lines = raw.replace(/\r/g, '').split('\n');
+  let title = '';
+  // 标题：第一行非空，或 # 开头的第一行
+  for (let i = 0; i < lines.length; i++) {
+    const s = lines[i].trim();
+    if (!s) continue;
+    title = s.replace(/^#{1,6}\s+/, '');
+    lines[i] = '';
+    break;
+  }
+  const blocks = [];
+  let listBuf = [];
+  const flushList = () => {
+    if (listBuf.length) { blocks.push({ type: 'list', items: listBuf.slice() }); listBuf = []; }
+  };
+  for (let i = 0; i < lines.length; i++) {
+    let s = lines[i].trim();
+    if (!s) { flushList(); continue; }
+    // 列表项：- / • / * 开头
+    const m = s.match(/^[-•*]\s+(.+)$/);
+    if (m) { listBuf.push(m[1].trim()); continue; }
+    flushList();
+    if (isHeadingLine(s)) {
+      blocks.push({ type: 'heading', text: s
+        .replace(/^#{1,6}\s+/, '')
+        .replace(/^[一二三四五六七八九十]+[、.]\s*/, '')
+        .replace(/^第[一二三四五六七八九十\d]+[章节部分篇]\s*/, '')
+        .replace(/^\d+[、.]\s*/, '') });
+    } else {
+      blocks.push({ type: 'paragraph', text: s });
+    }
+  }
+  flushList();
+  return { title, blocks };
+}
+function doImport() {
+  const raw = document.getElementById('importText').value.trim();
+  if (!raw) { showToast('请先粘贴文章内容', 'err'); return; }
+  const { title, blocks } = parseArticle(raw);
+  if (!title) { showToast('没识别到标题，请确保第一行是标题', 'err'); return; }
+  // 填入新建文章表单
+  isNew = true; editingIndex = -1;
+  document.getElementById('editorTitle').textContent = '导入的文章（待确认）';
+  document.getElementById('f_title').value = title;
+  document.getElementById('f_slug').value = '';
+  document.getElementById('f_excerpt').value = blocks.find(b => b.type === 'paragraph')?.text.slice(0, 80) || '';
+  document.getElementById('f_date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('f_author').value = '小李';
+  document.getElementById('f_status').value = 'draft';
+  initCoverSelect();
+  document.getElementById('f_cover').value = 'rocket';
+  updateCoverPreview();
+  setBlocks(blocks.length ? blocks : [{ type: 'paragraph', text: '' }]);
+  document.getElementById('deleteBtn').style.display = 'none';
+  document.getElementById('saveBtn').textContent = '保存文章';
+  document.getElementById('saveMsg').textContent = '';
+  closeImport();
+  showEditor();
+  showToast('已识别：标题 + ' + blocks.length + ' 个内容块，请填 slug 后保存', 'ok');
 }
 
 /* 启动：支持 #key=令牌 一键登录（令牌只在地址栏 # 后面，不发送到服务器） */
