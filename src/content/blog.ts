@@ -162,6 +162,24 @@ export const posts: BlogPost[] = [
       { type: 'quote', text: '这里是一句加粗引用的话。' },
     ],
   },
+  {
+    slug: 'my-second-post',
+    title: '第二篇文章 标题后半段',
+    titleLines: ['第二篇文章', '标题后半段'],
+    excerpt: '第二篇的摘要，一句话说清这篇讲什么。',
+    date: '09 Dec, 2026',
+    cover: covers.robot,
+    author: { name: '小李', role: '作者', photo: people.glasses },
+    blocks: [
+      { type: 'paragraph', text: '开头第一段，先把读者带进来。' },
+      { type: 'heading', text: '第一个小标题' },
+      { type: 'paragraph', text: '小标题下面的正文内容。' },
+      { type: 'paragraph', text: '可以继续写第二段正文。' },
+      { type: 'heading', text: '第二个小标题' },
+      { type: 'list', items: ['要点一', '要点二', '要点三'] },
+      { type: 'quote', text: '这里放一句想强调的重点。' },
+    ],
+  },
 
 ];
 
