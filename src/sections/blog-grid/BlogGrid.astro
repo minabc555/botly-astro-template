@@ -9,6 +9,7 @@
  */
 import SectionMotion from './SectionMotion';
 import PostCard from './PostCard.astro';
+import BlogPagination from './BlogPagination.astro';
 import { reveal } from './reveal';
 import { samplePosts, type GridPost } from './content';
 
@@ -23,14 +24,31 @@ export interface Props {
   posts?: GridPost[];
   /** Extra classes on the root element (layout only). */
   class?: string;
+  /** Current page, 1-based. Omit to hide the pagination. */
+  currentPage?: number;
+  /** Total number of pages. */
+  totalPages?: number;
+  /** Builds the href for a page number. */
+  hrefFor?: (page: number) => string;
 }
 
-const { id, headingLevel = 'h2', title = 'Latest Posts', posts = samplePosts, class: className } = Astro.props;
+const {
+  id,
+  headingLevel = 'h2',
+  title = 'Latest Posts',
+  posts = samplePosts,
+  class: className,
+  currentPage,
+  totalPages = 1,
+  hrefFor = (page: number) => (page === 1 ? '/blog' : `/blog/page/${page}`),
+} = Astro.props;
 
 const Heading = headingLevel;
 const cardHeading = headingLevel === 'h2' ? 'h3' : 'h4';
 /** Cards per row on desktop; each row reveals as one staggered group. */
 const COLUMNS = 2;
+/** Pagination renders only when there is more than one page. */
+const showPagination = Boolean(currentPage && totalPages && totalPages > 1 && hrefFor);
 ---
 
 <section
@@ -58,6 +76,11 @@ const COLUMNS = 2;
     <ul class="m-0 mt-5 grid list-none gap-6 p-0 min-[810px]:grid-cols-2">
       {posts.map((post, index) => <PostCard post={post} headingLevel={cardHeading} stagger={`row-${Math.floor(index / COLUMNS)}`} />)}
     </ul>
+    {
+      showPagination && currentPage && (
+        <BlogPagination currentPage={currentPage} totalPages={totalPages} hrefFor={hrefFor} />
+      )
+    }
   </div>
   <SectionMotion client:idle />
 </section>
