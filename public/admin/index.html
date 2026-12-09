@@ -824,10 +824,12 @@ function readForm() {
   const author = document.getElementById('f_author').value.trim() || '小李';
   const category = document.getElementById('f_category').value.trim() || '未分类';
   const rawSlug = document.getElementById('f_categorySlug').value.trim().toLowerCase();
-  const categorySlug = rawSlug || termSlug(category);
-  if (!/^[a-z0-9-]+$/.test(categorySlug)) {
-    throw new Error('分类网址标识只能用英文小写、数字和连字符（当前填的是「' + categorySlug + '」）');
+  if (rawSlug && !/^[a-z0-9-]+$/.test(rawSlug)) {
+    throw new Error('分类网址标识只能用英文小写、数字和连字符（当前填的是「' + rawSlug + '」）');
   }
+  // 分类名是中文时不在这里生成网址标识：拼音转换只在站点侧做一次
+  // （src/content/blog.ts 的 termSlug），后台不重复实现，存空即可。
+  const categorySlug = rawSlug;
   const tags = document.getElementById('f_tags').value
     .split(/[,，]/)
     .map(s => s.trim())
@@ -852,22 +854,11 @@ function readForm() {
   };
 }
 /**
- * 分类或标签的网址标识。
- *
- * 与 src/content/blog.ts 里的 termSlug 保持一致：英文名直接转成可读的小写
- * 连字符形式；纯中文的名字没有可靠的音译（不引拼音库），用一个短哈希兜底，
- * 保证地址稳定可用。
+ * 中文名的网址标识不在这里生成：拼音转换需要词典，而后台是纯静态页面、
+ * 没法引入 npm 包。分类标识留空即可，站点构建时用 src/content/blog.ts 里的
+ * termSlug 统一生成（"知识问答" -> "zhi-shi-wen-da"），两边不会算出两个
+ * 不同的地址。
  */
-function termSlug(name) {
-  const ascii = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-  if (ascii) return ascii;
-  let h = 2166136261;
-  for (let i = 0; i < name.length; i++) {
-    h ^= name.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  return 't' + (h >>> 0).toString(36);
-}
 function splitTitle(title) {
   if (title.length <= 13) return [title];
   let cut = -1;

@@ -1,0 +1,29 @@
+# 旧标签地址 -> 拼音地址的 301 重定向。
+#
+# 标签的网址标识早期用哈希生成（/tag/t11dsknv/），对搜索引擎完全不可读，
+# 现在改成拼音（/tag/zi-dong-hua/）。已经收录或被外链引用的旧地址用 301
+# 指到新地址，权重不丢。
+#
+# Cloudflare Workers 的静态资源会在部署时读取这个文件。
+
+/tag/tg6dn49/ /tag/han-zi/ 301
+/tag/t11kjqsu/ /tag/zao-ju/ 301
+/tag/tzwn6k5/ /tag/jian-kang/ 301
+/tag/tx7m46i/ /tag/yin-shi/ 301
+/tag/t1x4pefz/ /tag/zi-wo-ren-zhi/ 301
+/tag/t11dsknv/ /tag/zi-dong-hua/ 301
+/tag/t1kj3m5c/ /tag/ying-xiao/ 301
+/tag/t1rrm0m8/ /tag/you-jian-ying-xiao/ 301
+/tag/t1os71wg/ /tag/zhuan-hua-lv/ 301
+/tag/t9xx36n/ /tag/ai/ 301
+/tag/t1y1ewe3/ /tag/xian-suo-guan-li/ 301
+/tag/tv3yiqf/ /tag/crm/ 301
+/tag/twbh21p/ /tag/tuan-dui-xie-zuo/ 301
+/tag/tskr5d8/ /tag/she-jiao-mei-ti/ 301
+/tag/t7l2te8/ /tag/xiao-lv/ 301
+/tag/t1tqsfsy/ /tag/yong-hu-fen-qun/ 301
+/tag/tlqd8i5/ /tag/shu-ju-fen-xi/ 301
+/tag/t1otdfyz/ /tag/yi-dong-duan/ 301
+/tag/tu6wb54/ /tag/ge-xing-hua/ 301
+/tag/t1dwjb16/ /tag/zeng-zhang/ 301
+/tag/tmb9gwu/ /tag/sui-bi/ 301

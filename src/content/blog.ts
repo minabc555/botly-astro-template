@@ -7,6 +7,7 @@ import type BlogFeatured from '../sections/blog-featured/BlogFeatured.astro';
 import type BlogGrid from '../sections/blog-grid/BlogGrid.astro';
 import type BlogSidebar from '../sections/blog-sidebar/BlogSidebar.astro';
 import type PostHero from '../sections/post-hero/PostHero.astro';
+import { pinyin } from 'pinyin-pro';
 import postsData from '../data/posts.json';
 import { uniqueHeadingIds } from '../utils/slug';
 
@@ -116,27 +117,49 @@ interface RawPost {
   blocks: Block[];
 }
 
-/** All posts, newest first. The first one is the featured post on /blog. */
 /** Only public posts are published; drafts (status: 'draft') stay hidden. */
-export const posts: BlogPost[] = (postsData.posts as unknown as RawPost[])
-  .filter((p) => p.status !== 'draft')
-  .map((p) => ({
-    slug: p.slug,
-    title: p.title,
-    titleLines: p.titleLines,
-    excerpt: p.excerpt,
-    date: p.date,
-    publishedAt: postDateISO(p),
-    cover: resolveCover(p.cover),
-    author: { name: p.author.name, role: p.author.role, photo: resolvePhoto(p.author.photo) },
-    blocks: p.blocks as Block[],
-    // 新字段全部可选：老文章没有这些值时给出默认值，不需要回头补数据。
-    category: p.category ?? '未分类',
-    categorySlug: p.categorySlug ?? 'uncategorized',
-    tags: p.tags ?? [],
-    views: p.views ?? 0,
-    comments: p.comments ?? 0,
-  }));
+const rawPosts = (postsData.posts as unknown as RawPost[]).filter((p) => p.status !== 'draft');
+
+/** The category of an article, falling back for the ones that have none. */
+function categoryName(post: RawPost): string {
+  return post.category ?? '未分类';
+}
+
+/**
+ * The slug of every category name in use.
+ *
+ * It is the one the author pinned by hand ("zhishi"), or derived from the
+ * name when they left it blank. All articles of one category share the same
+ * address, so this is resolved once for the whole site rather than per
+ * article.
+ */
+const categorySlugs = resolveSlugs(
+  rawPosts.map((post) => ({ name: categoryName(post), explicit: post.categorySlug ?? '' })),
+);
+
+/** The slug of every tag name in use. */
+const tagSlugs = resolveSlugs(
+  rawPosts.flatMap((post) => (post.tags ?? []).map((name) => ({ name, explicit: '' }))),
+);
+
+/** All posts, newest first. The first one is the featured post on /blog. */
+export const posts: BlogPost[] = rawPosts.map((p) => ({
+  slug: p.slug,
+  title: p.title,
+  titleLines: p.titleLines,
+  excerpt: p.excerpt,
+  date: p.date,
+  publishedAt: postDateISO(p),
+  cover: resolveCover(p.cover),
+  author: { name: p.author.name, role: p.author.role, photo: resolvePhoto(p.author.photo) },
+  blocks: p.blocks as Block[],
+  // 新字段全部可选：老文章没有这些值时给出默认值，不需要回头补数据。
+  category: categoryName(p),
+  categorySlug: categorySlugs.get(categoryName(p)) ?? 'uncategorized',
+  tags: p.tags ?? [],
+  views: p.views ?? 0,
+  comments: p.comments ?? 0,
+}));
 
 /** Cover URL for a post at the given size. */
 export function postCover(post: BlogPost, width: number, height: number): string {
@@ -164,8 +187,7 @@ export interface TagInfo {
 
 /**
  * A short, stable hash used to build a URL slug for names that contain no
- * ASCII characters (a Chinese tag has no meaningful Latin transliteration
- * without pulling in a pinyin library).
+ * ASCII characters and cannot be transliterated (an emoji-only tag, say).
  */
 function hashSlug(name: string): string {
   let h = 2166136261;
@@ -179,24 +201,68 @@ function hashSlug(name: string): string {
 /**
  * Turn a category or tag name into a URL slug.
  *
- * Latin names become readable slugs ("PHP" -> "php"). Names without any
- * ASCII characters fall back to a short hash, so they still get a stable
- * address instead of an empty one.
+ * Chinese names are transliterated to pinyin ("汉字" -> "han-zi"): a URL built
+ * from hash characters tells a crawler nothing, while pinyin carries the
+ * keyword and matches how the categories were already named by hand
+ * ("知识问答" -> "zhishi"). Latin names keep their own letters ("PHP" ->
+ * "php"), and anything that cannot be transliterated falls back to a short
+ * hash so it still gets a stable address.
  */
 export function termSlug(name: string): string {
-  const ascii = name
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
+  const trimmed = name.trim();
+  if (!trimmed) return '';
+  const parts = pinyin(trimmed, {
+    toneType: 'none',
+    type: 'array',
+    nonZh: 'consecutive',
+    // "ü" becomes "v" so the slug stays pure ASCII.
+    v: true,
+  });
+  const slug = parts
+    .map((part) => part.toLowerCase().replace(/[^a-z0-9]+/g, '-'))
+    .join('-')
+    .replace(/-+/g, '-')
     .replace(/^-+|-+$/g, '');
-  return ascii || 't' + hashSlug(name);
+  return slug || 't' + hashSlug(trimmed);
 }
 
-/** Every category in use, most articles first. */
+/**
+ * Give every category and tag name its own URL slug.
+ *
+ * Two different Chinese names can transliterate to the same pinyin ("知识"
+ * and "知十" both become "zhi-shi"). The first name keeps the plain slug and
+ * the next one gets a numeric suffix, so no two terms ever share a page.
+ *
+ * @param entries The names in use, each with the slug the author pinned by
+ *   hand (empty when they left it blank).
+ */
+function resolveSlugs(entries: { name: string; explicit: string }[]): Map<string, string> {
+  const used = new Set<string>();
+  const result = new Map<string, string>();
+  for (const { name, explicit } of entries) {
+    if (result.has(name)) continue;
+    let slug = explicit || termSlug(name);
+    if (used.has(slug)) {
+      let suffix = 2;
+      while (used.has(`${slug}-${suffix}`)) suffix++;
+      slug = `${slug}-${suffix}`;
+    }
+    used.add(slug);
+    result.set(name, slug);
+  }
+  return result;
+}
+
+/**
+ * Every category in use, most articles first.
+ *
+ * The slug of a category is the one pinned by hand in the article ("zhishi"),
+ * or derived from the name when the author left it blank.
+ */
 export const categories: CategoryInfo[] = (() => {
   const map = new Map<string, CategoryInfo>();
   for (const post of posts) {
-    const slug = post.categorySlug || termSlug(post.category);
+    const slug = post.categorySlug;
     const existing = map.get(slug);
     if (existing) existing.count += 1;
     else map.set(slug, { name: post.category, slug, count: 1 });
@@ -209,7 +275,7 @@ export const tags: TagInfo[] = (() => {
   const map = new Map<string, TagInfo>();
   for (const post of posts) {
     for (const tag of post.tags) {
-      const slug = termSlug(tag);
+      const slug = tagSlugs.get(tag) ?? termSlug(tag);
       const existing = map.get(slug);
       if (existing) existing.count += 1;
       else map.set(slug, { name: tag, slug, count: 1 });
@@ -220,12 +286,23 @@ export const tags: TagInfo[] = (() => {
 
 /** The articles of one category, newest first. */
 export function postsByCategory(slug: string): BlogPost[] {
-  return posts.filter((post) => (post.categorySlug || termSlug(post.category)) === slug);
+  return posts.filter((post) => post.categorySlug === slug);
 }
 
 /** The articles carrying one tag, newest first. */
 export function postsByTag(slug: string): BlogPost[] {
-  return posts.filter((post) => post.tags.some((tag) => termSlug(tag) === slug));
+  return posts.filter((post) => post.tags.some((tag) => tagSlugs.get(tag) === slug));
+}
+
+/**
+ * The address of one tag, by its name.
+ *
+ * Links to a tag have to go through this, not through termSlug() directly:
+ * two different tag names can produce the same pinyin, and only this knows
+ * which of them got the plain slug and which got the suffix.
+ */
+export function tagSlug(name: string): string {
+  return tagSlugs.get(name) ?? termSlug(name);
 }
 
 /** Articles shown per page on a category or tag page. */
@@ -323,7 +400,7 @@ function gridPost(post: BlogPost) {
     image: postCover(post, 1104, 680),
     imageAlt: post.cover.alt,
     category: post.category,
-    categoryHref: `/category/${post.categorySlug || termSlug(post.category)}/`,
+    categoryHref: `/category/${post.categorySlug}/`,
     tags: post.tags,
     authorName: post.author.name,
     authorPhoto: unsplash(post.author.photo.id, 64, 64),

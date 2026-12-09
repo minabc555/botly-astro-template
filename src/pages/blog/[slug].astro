@@ -21,7 +21,7 @@ import {
   relatedPosts,
   gridPosts,
   blogSidebar,
-  termSlug,
+  tagSlug,
 } from '../../content/blog';
 
 export function getStaticPaths() {
@@ -129,7 +129,7 @@ const jsonLd = {
                   {post.tags.map((tag) => (
                     <a
                       class="rounded-sm text-(--color-ink-muted,#6b7280) no-underline hover:text-(--color-accent,#4f46e5)"
-                      href={`/tag/${termSlug(tag)}/`}
+                      href={`/tag/${tagSlug(tag)}/`}
                     >
                       #{tag}
                     </a>
