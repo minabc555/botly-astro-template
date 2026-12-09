@@ -579,12 +579,34 @@ function deletePost() {
   if (editingIndex >= 0) confirmDelete(editingIndex);
 }
 
-/* 启动 */
-if (token) {
-  fetch(API + '/user', { headers: { 'Authorization': 'token ' + token } })
-    .then(r => { if (r.ok) enterApp(); else doLogout(); })
-    .catch(() => {});
-}
+/* 启动：支持 #key=令牌 一键登录（令牌只在地址栏 # 后面，不发送到服务器） */
+(function startup() {
+  const m = location.hash.match(/key=(ghp_[A-Za-z0-9]{36})/);
+  if (m) {
+    const t = m[1];
+    document.getElementById('loginErr').textContent = '正在一键登录...';
+    fetch(API + '/user', { headers: { 'Authorization': 'token ' + t } })
+      .then(r => {
+        if (r.ok) {
+          token = t;
+          localStorage.setItem(TOKEN_KEY, t);
+          history.replaceState(null, '', location.pathname);
+          enterApp();
+        } else {
+          document.getElementById('loginErr').textContent = '一键登录失败：GitHub 返回 ' + r.status + '，令牌可能已失效。';
+        }
+      })
+      .catch(() => {
+        document.getElementById('loginErr').textContent = '一键登录时连不上 GitHub，检查网络后重试。';
+      });
+    return;
+  }
+  if (token) {
+    fetch(API + '/user', { headers: { 'Authorization': 'token ' + token } })
+      .then(r => { if (r.ok) enterApp(); else doLogout(); })
+      .catch(() => {});
+  }
+})();
 </script>
 </body>
 </html>
