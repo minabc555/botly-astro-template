@@ -152,11 +152,22 @@ if (DELETED.length > 0) console.log('  删除:', DELETED.join(', '));
 // 1) 每个文件建一个 blob
 const treeEntries = [];
 for (const file of FILES) {
-  const content = fs.readFileSync(file);
+  // 内容取自 git 对象库，而不是工作区文件：
+  // .gitattributes 规定仓库内统一 LF，git add 时会把 CRLF 归一化。
+  // 直接推工作区原始字节，推上去的是 CRLF 版本，和本地索引对不上
+  // （表现为"本地和远端内容不一致"，而且每次推送都会翻一次）。
+  const sha = local.get(file) ?? execFileSync('git', ['hash-object', '-w', '--path', file, file], { encoding: 'utf8' }).trim();
+  const content = execFileSync('git', ['cat-file', 'blob', sha], {
+    encoding: 'buffer',
+    maxBuffer: 128 * 1024 * 1024,
+  });
   const blob = await api('POST', `/repos/${REPO}/git/blobs`, {
     content: content.toString('base64'),
     encoding: 'base64',
   });
+  if (blob.sha !== sha) {
+    console.warn(`  注意：${file} 远端算出的 blob ${blob.sha.slice(0, 8)} 与本地 ${sha.slice(0, 8)} 不一致`);
+  }
   treeEntries.push({ path: file, mode: '100644', type: 'blob', sha: blob.sha });
   console.log('blob', file.slice(0, 46).padEnd(48), blob.sha.slice(0, 8));
 }
