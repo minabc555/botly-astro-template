@@ -4,16 +4,38 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import PostHero from '../../sections/post-hero/PostHero.astro';
 import ArticleProse from '../../sections/article-prose/ArticleProse.astro';
 import { posts, type BlogPost } from '../../content/blog';
-import { postBody, postHero } from '../../content/blog';
+import { postBody, postHero, postDate } from '../../content/blog';
 
 export function getStaticPaths() {
   return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
 }
 
 const { post } = Astro.props as { post: BlogPost };
+
+const base = Astro.site ?? Astro.url;
+const canonical = new URL(`/blog/${post.slug}`, base).href;
+
+// BlogPosting structured data. Search engines use it to pull the headline,
+// date and author straight into the result entry; without it the listing shows
+// a bare title and no date.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: post.excerpt,
+  datePublished: postDate(post).toISOString(),
+  dateModified: postDate(post).toISOString(),
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  url: canonical,
+  author: { '@type': 'Person', name: post.author.name },
+  publisher: { '@type': 'Organization', name: 'Botly' },
+  image: new URL(`/og-default.png`, base).href,
+  inLanguage: 'en',
+};
 ---
 
 <SiteLayout title={post.titleLines.join(' ')} description={post.excerpt} type="article">
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
   <PostHero {...postHero(post)} />
   <ArticleProse {...postBody(post)} />
 </SiteLayout>
