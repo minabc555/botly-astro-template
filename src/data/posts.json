@@ -15,7 +15,7 @@
         "role": "作者",
         "photo": "glasses"
       },
-      "status": "draft",
+      "status": "public",
       "blocks": [
         {
           "type": "paragraph",
