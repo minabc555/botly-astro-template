@@ -24,6 +24,10 @@
   .login-card label { display: block; font-weight: 600; margin-bottom: 8px; }
   .login-card input { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 8px; outline: none; }
   .login-card input:focus { border-color: var(--brand); }
+  .token-wrap { position: relative; }
+  .token-wrap input { padding-right: 66px; }
+  .toggle-token { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--brand); font-size: 13px; cursor: pointer; padding: 4px 6px; user-select: none; }
+  .toggle-token:hover { text-decoration: underline; }
   .login-card .hint { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.7; }
   .login-card .err { color: var(--danger); font-size: 13px; margin-top: 12px; min-height: 18px; }
 
@@ -116,8 +120,11 @@
     <h1>站点文章后台</h1>
     <p class="sub">登录后可管理网站上的所有文章</p>
     <label for="tokenInput">GitHub 访问令牌</label>
-    <input type="password" id="tokenInput" placeholder="粘贴 ghp_ 开头的令牌" autocomplete="off">
-    <div class="hint">令牌只保存在你自己的浏览器里，不会写到网站代码中。登录后可随时退出清除。</div>
+    <div class="token-wrap">
+      <input type="text" id="tokenInput" placeholder="粘贴 ghp_ 开头的令牌" autocomplete="off">
+      <button type="button" class="toggle-token" id="toggleToken" onclick="toggleToken()">隐藏</button>
+    </div>
+    <div class="hint">令牌只保存在你自己的浏览器里，不会写到网站代码中。登录后可随时退出清除。<br>输入框已设为显示明文，方便你核对开头是 <b>ghp_JZ7P</b> 还是别的。</div>
     <div class="err" id="loginErr"></div>
     <button class="btn btn-primary" id="loginBtn" style="width:100%;margin-top:16px;" onclick="doLogin()">登录</button>
   </div>
@@ -267,6 +274,14 @@ function coverThumb(key) {
   const c = COVERS[key];
   return c ? 'https://images.unsplash.com/' + c.id + '?auto=format&fit=crop&w=200&h=120&q=60'
            : 'https://images.unsplash.com/photo-1457364887197-9150188c107b?auto=format&fit=crop&w=200&h=120&q=60';
+}
+
+function toggleToken() {
+  const input = document.getElementById('tokenInput');
+  const btn = document.getElementById('toggleToken');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  btn.textContent = show ? '隐藏' : '显示';
 }
 
 async function doLogin() {
