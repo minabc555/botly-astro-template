@@ -1,4 +1,4 @@
-// Blog: the posts (cards on /blog and pages at /blog/<slug>), the index copy and the article page props.
+博客：文章（/blog上的卡片和/blog/页面<slug>）、索引文案和文章页面道具。
 import type { ComponentProps } from 'astro/types';
 import { type Photo, covers, people, scenes, unsplash } from '../data/photos';
 import type ArticleProse from '../sections/article-prose/ArticleProse.astro';
@@ -77,7 +77,7 @@ const body: Block[] = [
 ];
 
 /** Builds a post with the shared author and body. */
-function post(slug: string, titleLines: string[], excerpt: string, date: string, cover: Photo): BlogPost {
+function 帖子(slug: string, titleLines: string[], excerpt: string, date: string, cover: Photo): BlogPost {
   return { slug, title: titleLines.join(' '), titleLines, excerpt, date, cover, author, blocks: body };
 }
 
@@ -148,7 +148,7 @@ export const posts: BlogPost[] = [
   ),
     {
     slug: 'my-first-post',
-    title: '我的第一篇文章 标题后半段',
+    title: '我的第一篇文章 标题后半段222222222222222222222222222222222222222222222222222',
     titleLines: ['我的第一篇文章', '标题后半段'],
     excerpt: '一句话摘要，显示在文章卡片上。',
     date: '09 Dec, 2026',
