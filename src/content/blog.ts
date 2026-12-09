@@ -51,7 +51,8 @@ function resolvePhoto(key: string): Photo {
 }
 
 /** All posts, newest first. The first one is the featured post on /blog. */
-export const posts: BlogPost[] = postsData.posts.map((p) => ({
+/** Only public posts are published; drafts (status: 'draft') stay hidden. */
+export const posts: BlogPost[] = postsData.posts.filter((p) => p.status !== 'draft').map((p) => ({
   slug: p.slug,
   title: p.title,
   titleLines: p.titleLines,
