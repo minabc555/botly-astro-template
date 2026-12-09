@@ -63,6 +63,10 @@ export function localSyncPlugin() {
             if (!data || !Array.isArray(data.posts)) {
               throw new Error('数据格式不正确：缺少 posts 数组');
             }
+            // 空数组视为异常请求：整站文章清空是不可逆事故，直接拒绝写入。
+            if (data.posts.length === 0) {
+              throw new Error('拒绝写入空文章列表');
+            }
             const bad = data.posts.find((p) => !p || typeof p.slug !== 'string' || !p.slug);
             if (bad) throw new Error('数据格式不正确：存在缺少 slug 的文章');
 
