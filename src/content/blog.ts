@@ -1,4 +1,4 @@
-博客：文章（/blog上的卡片和/blog/页面<slug>）、索引文案和文章页面道具。
+// Blog: posts, index copy and article page props.
 import type { ComponentProps } from 'astro/types';
 import { type Photo, covers, people, scenes, unsplash } from '../data/photos';
 import type ArticleProse from '../sections/article-prose/ArticleProse.astro';
@@ -77,7 +77,7 @@ const body: Block[] = [
 ];
 
 /** Builds a post with the shared author and body. */
-function 帖子(slug: string, titleLines: string[], excerpt: string, date: string, cover: Photo): BlogPost {
+function post(slug: string, titleLines: string[], excerpt: string, date: string, cover: Photo): BlogPost {
   return { slug, title: titleLines.join(' '), titleLines, excerpt, date, cover, author, blocks: body };
 }
 
