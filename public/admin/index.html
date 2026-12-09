@@ -290,16 +290,28 @@ async function doLogin() {
   const err = document.getElementById('loginErr');
   err.textContent = '';
   if (!t) { err.textContent = '请先粘贴令牌'; return; }
+  if (!/^ghp_[A-Za-z0-9]{36}$/.test(t)) {
+    err.textContent = '令牌格式不对：应是 ghp_ 开头加 36 位（共 40 位），你填的长度是 ' + t.length + '。请重新完整复制粘贴。';
+    return;
+  }
   const btn = document.getElementById('loginBtn');
   btn.disabled = true; btn.textContent = '验证中...';
   try {
     const r = await fetch(API + '/user', { headers: { 'Authorization': 'token ' + t } });
-    if (!r.ok) throw new Error('令牌无效或已过期，请检查后重试');
+    if (!r.ok) {
+      let detail = '';
+      try { const j = await r.json(); detail = j.message || ''; } catch (e) {}
+      let tip = '';
+      if (r.status === 401) tip = '（令牌字符可能填错或被删除）';
+      else if (r.status === 403) tip = '（可能请求太频繁被限流，等几分钟再试）';
+      else if (r.status >= 500) tip = '（GitHub 服务器故障，稍后再试）';
+      throw new Error('GitHub 返回 ' + r.status + (detail ? '：' + detail : '') + tip);
+    }
     token = t;
     localStorage.setItem(TOKEN_KEY, t);
     enterApp();
   } catch (e) {
-    err.textContent = e.message;
+    err.textContent = e.name === 'TypeError' ? '连不上 GitHub，检查网络后重试' : e.message;
   } finally {
     btn.disabled = false; btn.textContent = '登录';
   }
