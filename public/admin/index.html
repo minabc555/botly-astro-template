@@ -176,11 +176,13 @@
           <h2>所有文章 <span class="status" id="countStatus"></span></h2>
           <div class="status">保存后约 1-3 分钟自动上线</div>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-ghost" id="syncLocalBtn" onclick="syncLocal()">同步到本地</button>
           <button class="btn btn-ghost" onclick="openImport()">导入文章</button>
           <button class="btn btn-primary" onclick="newPost()">+ 新建文章</button>
         </div>
       </div>
+      <div class="status" id="syncHint" style="margin:-10px 0 12px;"></div>
 
       <div class="tabs">
         <button id="tabAll" class="active" onclick="switchTab('all')">全部</button>
@@ -696,6 +698,41 @@ async function commitPosts(message) {
     const d = await r.json().catch(() => ({}));
     throw new Error('保存失败（HTTP ' + r.status + '）：' + (d.message || ''));
   }
+  // 远端已保存成功，再把同一份数据写回本地文件，让本地预览立刻同步。
+  // 本地同步失败不影响线上发布（远端已提交），只提示用户。
+  await syncLocal();
+}
+
+/* ---------- 同步到本地 ---------- */
+/* 把当前文章数组写入本地 src/data/posts.json，供本地 Astro 预览立即生效。 */
+let localSyncState = 'unknown';   // unknown | ok | fail | off
+async function syncLocal() {
+  const btn = document.getElementById('syncLocalBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '同步中...'; }
+  try {
+    const r = await fetch('/api/sync-local', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ posts })
+    });
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
+      throw new Error(d.error || ('HTTP ' + r.status));
+    }
+    localSyncState = 'ok';
+    setSyncHint('本地已同步');
+    return true;
+  } catch (e) {
+    localSyncState = 'fail';
+    setSyncHint('本地未同步（需启动本地服务）');
+    return false;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '同步到本地'; }
+  }
+}
+function setSyncHint(text) {
+  const el = document.getElementById('syncHint');
+  if (el) el.textContent = text;
 }
 
 async function savePost() {

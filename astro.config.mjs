@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
+import { localSyncPlugin } from './scripts/local-sync-plugin.mjs';
 
 export default defineConfig({
   // Replace with your production URL. It is used for canonical links and
@@ -12,6 +13,6 @@ export default defineConfig({
   integrations: [react()],
   trailingSlash: 'ignore',
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), localSyncPlugin()],
   },
 });
