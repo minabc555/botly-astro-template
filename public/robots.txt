@@ -1,2 +1,8 @@
 User-agent: *
 Allow: /
+
+# The admin panel is a local-only authoring tool and must never be indexed.
+Disallow: /admin
+
+# Sitemap: search engines use this to discover every article.
+Sitemap: https://botly-astro-template.workers.dev/sitemap-index.xml
