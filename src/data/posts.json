@@ -1,0 +1,626 @@
+{
+  "posts": [
+    {
+      "slug": "making-marketing-automation-work",
+      "title": "Making Marketing Automation Work for You",
+      "titleLines": [
+        "Making Marketing Automation Work",
+        "for You"
+      ],
+      "excerpt": "Set up campaigns that run on their own, with flows built around your audience.",
+      "date": "19 Dec, 2023",
+      "cover": "robotTablet",
+      "author": {
+        "name": "Ryan Mercer",
+        "role": "Marketing Ops Lead",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Marketing teams today juggle more channels, more data and more tools than ever before. With daily campaigns, shifting budgets and competing launches, a clear automation setup is what keeps the work moving without late nights. In this article, we look at why marketing automation matters and share practical steps for building flows that save time, cut busywork and help your whole team reach the targets it sets for itself each quarter."
+        },
+        {
+          "type": "heading",
+          "text": "Why Automation Matters for Your Team:"
+        },
+        {
+          "type": "paragraph",
+          "text": "A thoughtful automation setup is the backbone of a calm, productive marketing team that ships on time. Here are a few reasons it pays off:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Saves Hours Every Week: Automated flows take care of repeat tasks like follow-ups, tagging and reporting, so your team can spend its hours on strategy, creative work and the campaigns that move revenue the most each month. This is where the biggest gains appear first.",
+            "Lowers Pressure: Manual sends and last-minute checks often lead to mistakes, rushed weekends and tired teams. By letting triggers handle the timing, you reduce errors and keep a steadier, healthier pace across every launch you run.",
+            "Improves Consistency: Automation closes the small gaps between tools, keeps every contact on the right track and makes sure no lead is forgotten. The result is cleaner data, fewer surprises and campaigns you can rely on.",
+            "Hits Every Deadline: Launch dates matter to sales, partners and customers alike, and scheduled workflows make sure each message goes out exactly when it should. This builds trust across your company and makes marketing the team that everyone in the business can count on to deliver.",
+            "Supports Clear Goals: Automation lets you link every flow to a target, from sign-ups to renewals. By tying campaigns to measurable outcomes and reviewing them each week, you make steady progress toward the growth numbers your business has planned for the year ahead."
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "Teams that hand routine marketing tasks to automation get their time back for real thinking. The best campaigns start when people stop chasing spreadsheets and begin testing fresh ideas every week."
+        },
+        {
+          "type": "heading",
+          "text": "Practical Steps to Get Automation Right:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Start With Clear Goals: Decide what each flow should achieve, how you will measure it and when you expect results, so every automation stays tied to a target.",
+            "Map Your Customer Journey: List the key moments from first visit to renewal and choose where a timely message helps most. Begin with the moments that bring the most value to customers, then expand step by step.",
+            "Build Simple Flows First: Launch short sequences with one trigger and two or three steps, such as a welcome series. Simple flows are easier to test, explain to your team and improve steadily over the following months.",
+            "Keep Your Data Clean: Merge duplicate contacts, remove old addresses and check that fields sync with your CRM. Clean data keeps segments accurate and stops your messages from reaching the wrong people at the wrong time.",
+            "Test and Measure Often: Try new subject lines, send times and offers in small batches. Regular tests show what your audience responds to and help you lift your results a little more with every single send.",
+            "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "email-flows-that-convert",
+      "title": "Building Email Flows That Convert Better",
+      "titleLines": [
+        "Building Email Flows That",
+        "Convert Better"
+      ],
+      "excerpt": "Design welcome, nurture and win-back emails that always go out right on time.",
+      "date": "20 Jan, 2024",
+      "cover": "desk",
+      "author": {
+        "name": "Ryan Mercer",
+        "role": "Marketing Ops Lead",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Marketing teams today juggle more channels, more data and more tools than ever before. With daily campaigns, shifting budgets and competing launches, a clear automation setup is what keeps the work moving without late nights. In this article, we look at why marketing automation matters and share practical steps for building flows that save time, cut busywork and help your whole team reach the targets it sets for itself each quarter."
+        },
+        {
+          "type": "heading",
+          "text": "Why Automation Matters for Your Team:"
+        },
+        {
+          "type": "paragraph",
+          "text": "A thoughtful automation setup is the backbone of a calm, productive marketing team that ships on time. Here are a few reasons it pays off:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Saves Hours Every Week: Automated flows take care of repeat tasks like follow-ups, tagging and reporting, so your team can spend its hours on strategy, creative work and the campaigns that move revenue the most each month. This is where the biggest gains appear first.",
+            "Lowers Pressure: Manual sends and last-minute checks often lead to mistakes, rushed weekends and tired teams. By letting triggers handle the timing, you reduce errors and keep a steadier, healthier pace across every launch you run.",
+            "Improves Consistency: Automation closes the small gaps between tools, keeps every contact on the right track and makes sure no lead is forgotten. The result is cleaner data, fewer surprises and campaigns you can rely on.",
+            "Hits Every Deadline: Launch dates matter to sales, partners and customers alike, and scheduled workflows make sure each message goes out exactly when it should. This builds trust across your company and makes marketing the team that everyone in the business can count on to deliver.",
+            "Supports Clear Goals: Automation lets you link every flow to a target, from sign-ups to renewals. By tying campaigns to measurable outcomes and reviewing them each week, you make steady progress toward the growth numbers your business has planned for the year ahead."
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "Teams that hand routine marketing tasks to automation get their time back for real thinking. The best campaigns start when people stop chasing spreadsheets and begin testing fresh ideas every week."
+        },
+        {
+          "type": "heading",
+          "text": "Practical Steps to Get Automation Right:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Start With Clear Goals: Decide what each flow should achieve, how you will measure it and when you expect results, so every automation stays tied to a target.",
+            "Map Your Customer Journey: List the key moments from first visit to renewal and choose where a timely message helps most. Begin with the moments that bring the most value to customers, then expand step by step.",
+            "Build Simple Flows First: Launch short sequences with one trigger and two or three steps, such as a welcome series. Simple flows are easier to test, explain to your team and improve steadily over the following months.",
+            "Keep Your Data Clean: Merge duplicate contacts, remove old addresses and check that fields sync with your CRM. Clean data keeps segments accurate and stops your messages from reaching the wrong people at the wrong time.",
+            "Test and Measure Often: Try new subject lines, send times and offers in small batches. Regular tests show what your audience responds to and help you lift your results a little more with every single send.",
+            "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "ai-agents-and-lead-scoring",
+      "title": "How AI Agents Are Changing Lead Scoring",
+      "titleLines": [
+        "How AI Agents Are Changing",
+        "Lead Scoring"
+      ],
+      "excerpt": "See how trained models rank new leads so your sales team calls the right people.",
+      "date": "20 Jan, 2024",
+      "cover": "robot",
+      "author": {
+        "name": "Ryan Mercer",
+        "role": "Marketing Ops Lead",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Marketing teams today juggle more channels, more data and more tools than ever before. With daily campaigns, shifting budgets and competing launches, a clear automation setup is what keeps the work moving without late nights. In this article, we look at why marketing automation matters and share practical steps for building flows that save time, cut busywork and help your whole team reach the targets it sets for itself each quarter."
+        },
+        {
+          "type": "heading",
+          "text": "Why Automation Matters for Your Team:"
+        },
+        {
+          "type": "paragraph",
+          "text": "A thoughtful automation setup is the backbone of a calm, productive marketing team that ships on time. Here are a few reasons it pays off:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Saves Hours Every Week: Automated flows take care of repeat tasks like follow-ups, tagging and reporting, so your team can spend its hours on strategy, creative work and the campaigns that move revenue the most each month. This is where the biggest gains appear first.",
+            "Lowers Pressure: Manual sends and last-minute checks often lead to mistakes, rushed weekends and tired teams. By letting triggers handle the timing, you reduce errors and keep a steadier, healthier pace across every launch you run.",
+            "Improves Consistency: Automation closes the small gaps between tools, keeps every contact on the right track and makes sure no lead is forgotten. The result is cleaner data, fewer surprises and campaigns you can rely on.",
+            "Hits Every Deadline: Launch dates matter to sales, partners and customers alike, and scheduled workflows make sure each message goes out exactly when it should. This builds trust across your company and makes marketing the team that everyone in the business can count on to deliver.",
+            "Supports Clear Goals: Automation lets you link every flow to a target, from sign-ups to renewals. By tying campaigns to measurable outcomes and reviewing them each week, you make steady progress toward the growth numbers your business has planned for the year ahead."
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "Teams that hand routine marketing tasks to automation get their time back for real thinking. The best campaigns start when people stop chasing spreadsheets and begin testing fresh ideas every week."
+        },
+        {
+          "type": "heading",
+          "text": "Practical Steps to Get Automation Right:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Start With Clear Goals: Decide what each flow should achieve, how you will measure it and when you expect results, so every automation stays tied to a target.",
+            "Map Your Customer Journey: List the key moments from first visit to renewal and choose where a timely message helps most. Begin with the moments that bring the most value to customers, then expand step by step.",
+            "Build Simple Flows First: Launch short sequences with one trigger and two or three steps, such as a welcome series. Simple flows are easier to test, explain to your team and improve steadily over the following months.",
+            "Keep Your Data Clean: Merge duplicate contacts, remove old addresses and check that fields sync with your CRM. Clean data keeps segments accurate and stops your messages from reaching the wrong people at the wrong time.",
+            "Test and Measure Often: Try new subject lines, send times and offers in small batches. Regular tests show what your audience responds to and help you lift your results a little more with every single send.",
+            "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "crm-sync-for-teams",
+      "title": "A Practical Guide to CRM Sync for Teams",
+      "titleLines": [
+        "A Practical Guide to CRM Sync",
+        "for Teams"
+      ],
+      "excerpt": "Keep contacts, deals and notes in step between Botly and your other sales tools.",
+      "date": "20 Jan, 2024",
+      "cover": "meeting",
+      "author": {
+        "name": "Ryan Mercer",
+        "role": "Marketing Ops Lead",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Marketing teams today juggle more channels, more data and more tools than ever before. With daily campaigns, shifting budgets and competing launches, a clear automation setup is what keeps the work moving without late nights. In this article, we look at why marketing automation matters and share practical steps for building flows that save time, cut busywork and help your whole team reach the targets it sets for itself each quarter."
+        },
+        {
+          "type": "heading",
+          "text": "Why Automation Matters for Your Team:"
+        },
+        {
+          "type": "paragraph",
+          "text": "A thoughtful automation setup is the backbone of a calm, productive marketing team that ships on time. Here are a few reasons it pays off:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Saves Hours Every Week: Automated flows take care of repeat tasks like follow-ups, tagging and reporting, so your team can spend its hours on strategy, creative work and the campaigns that move revenue the most each month. This is where the biggest gains appear first.",
+            "Lowers Pressure: Manual sends and last-minute checks often lead to mistakes, rushed weekends and tired teams. By letting triggers handle the timing, you reduce errors and keep a steadier, healthier pace across every launch you run.",
+            "Improves Consistency: Automation closes the small gaps between tools, keeps every contact on the right track and makes sure no lead is forgotten. The result is cleaner data, fewer surprises and campaigns you can rely on.",
+            "Hits Every Deadline: Launch dates matter to sales, partners and customers alike, and scheduled workflows make sure each message goes out exactly when it should. This builds trust across your company and makes marketing the team that everyone in the business can count on to deliver.",
+            "Supports Clear Goals: Automation lets you link every flow to a target, from sign-ups to renewals. By tying campaigns to measurable outcomes and reviewing them each week, you make steady progress toward the growth numbers your business has planned for the year ahead."
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "Teams that hand routine marketing tasks to automation get their time back for real thinking. The best campaigns start when people stop chasing spreadsheets and begin testing fresh ideas every week."
+        },
+        {
+          "type": "heading",
+          "text": "Practical Steps to Get Automation Right:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Start With Clear Goals: Decide what each flow should achieve, how you will measure it and when you expect results, so every automation stays tied to a target.",
+            "Map Your Customer Journey: List the key moments from first visit to renewal and choose where a timely message helps most. Begin with the moments that bring the most value to customers, then expand step by step.",
+            "Build Simple Flows First: Launch short sequences with one trigger and two or three steps, such as a welcome series. Simple flows are easier to test, explain to your team and improve steadily over the following months.",
+            "Keep Your Data Clean: Merge duplicate contacts, remove old addresses and check that fields sync with your CRM. Clean data keeps segments accurate and stops your messages from reaching the wrong people at the wrong time.",
+            "Test and Measure Often: Try new subject lines, send times and offers in small batches. Regular tests show what your audience responds to and help you lift your results a little more with every single send.",
+            "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "stress-free-social-scheduling",
+      "title": "Scheduling Social Posts Without the Stress",
+      "titleLines": [
+        "Scheduling Social Posts Without",
+        "the Stress"
+      ],
+      "excerpt": "Plan a month of posts in one sitting and let the queue publish them on schedule.",
+      "date": "20 Jan, 2024",
+      "cover": "phoneNeon",
+      "author": {
+        "name": "Ryan Mercer",
+        "role": "Marketing Ops Lead",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Marketing teams today juggle more channels, more data and more tools than ever before. With daily campaigns, shifting budgets and competing launches, a clear automation setup is what keeps the work moving without late nights. In this article, we look at why marketing automation matters and share practical steps for building flows that save time, cut busywork and help your whole team reach the targets it sets for itself each quarter."
+        },
+        {
+          "type": "heading",
+          "text": "Why Automation Matters for Your Team:"
+        },
+        {
+          "type": "paragraph",
+          "text": "A thoughtful automation setup is the backbone of a calm, productive marketing team that ships on time. Here are a few reasons it pays off:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Saves Hours Every Week: Automated flows take care of repeat tasks like follow-ups, tagging and reporting, so your team can spend its hours on strategy, creative work and the campaigns that move revenue the most each month. This is where the biggest gains appear first.",
+            "Lowers Pressure: Manual sends and last-minute checks often lead to mistakes, rushed weekends and tired teams. By letting triggers handle the timing, you reduce errors and keep a steadier, healthier pace across every launch you run.",
+            "Improves Consistency: Automation closes the small gaps between tools, keeps every contact on the right track and makes sure no lead is forgotten. The result is cleaner data, fewer surprises and campaigns you can rely on.",
+            "Hits Every Deadline: Launch dates matter to sales, partners and customers alike, and scheduled workflows make sure each message goes out exactly when it should. This builds trust across your company and makes marketing the team that everyone in the business can count on to deliver.",
+            "Supports Clear Goals: Automation lets you link every flow to a target, from sign-ups to renewals. By tying campaigns to measurable outcomes and reviewing them each week, you make steady progress toward the growth numbers your business has planned for the year ahead."
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "Teams that hand routine marketing tasks to automation get their time back for real thinking. The best campaigns start when people stop chasing spreadsheets and begin testing fresh ideas every week."
+        },
+        {
+          "type": "heading",
+          "text": "Practical Steps to Get Automation Right:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Start With Clear Goals: Decide what each flow should achieve, how you will measure it and when you expect results, so every automation stays tied to a target.",
+            "Map Your Customer Journey: List the key moments from first visit to renewal and choose where a timely message helps most. Begin with the moments that bring the most value to customers, then expand step by step.",
+            "Build Simple Flows First: Launch short sequences with one trigger and two or three steps, such as a welcome series. Simple flows are easier to test, explain to your team and improve steadily over the following months.",
+            "Keep Your Data Clean: Merge duplicate contacts, remove old addresses and check that fields sync with your CRM. Clean data keeps segments accurate and stops your messages from reaching the wrong people at the wrong time.",
+            "Test and Measure Often: Try new subject lines, send times and offers in small batches. Regular tests show what your audience responds to and help you lift your results a little more with every single send.",
+            "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "automation-habits-of-fast-startups",
+      "title": "Five Automation Habits of Fast Startups",
+      "titleLines": [
+        "Five Automation Habits of",
+        "Fast Startups"
+      ],
+      "excerpt": "Small daily routines that save growing teams hours of manual work every week.",
+      "date": "20 Jan, 2024",
+      "cover": "pairCoding",
+      "author": {
+        "name": "Ryan Mercer",
+        "role": "Marketing Ops Lead",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Marketing teams today juggle more channels, more data and more tools than ever before. With daily campaigns, shifting budgets and competing launches, a clear automation setup is what keeps the work moving without late nights. In this article, we look at why marketing automation matters and share practical steps for building flows that save time, cut busywork and help your whole team reach the targets it sets for itself each quarter."
+        },
+        {
+          "type": "heading",
+          "text": "Why Automation Matters for Your Team:"
+        },
+        {
+          "type": "paragraph",
+          "text": "A thoughtful automation setup is the backbone of a calm, productive marketing team that ships on time. Here are a few reasons it pays off:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Saves Hours Every Week: Automated flows take care of repeat tasks like follow-ups, tagging and reporting, so your team can spend its hours on strategy, creative work and the campaigns that move revenue the most each month. This is where the biggest gains appear first.",
+            "Lowers Pressure: Manual sends and last-minute checks often lead to mistakes, rushed weekends and tired teams. By letting triggers handle the timing, you reduce errors and keep a steadier, healthier pace across every launch you run.",
+            "Improves Consistency: Automation closes the small gaps between tools, keeps every contact on the right track and makes sure no lead is forgotten. The result is cleaner data, fewer surprises and campaigns you can rely on.",
+            "Hits Every Deadline: Launch dates matter to sales, partners and customers alike, and scheduled workflows make sure each message goes out exactly when it should. This builds trust across your company and makes marketing the team that everyone in the business can count on to deliver.",
+            "Supports Clear Goals: Automation lets you link every flow to a target, from sign-ups to renewals. By tying campaigns to measurable outcomes and reviewing them each week, you make steady progress toward the growth numbers your business has planned for the year ahead."
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "Teams that hand routine marketing tasks to automation get their time back for real thinking. The best campaigns start when people stop chasing spreadsheets and begin testing fresh ideas every week."
+        },
+        {
+          "type": "heading",
+          "text": "Practical Steps to Get Automation Right:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Start With Clear Goals: Decide what each flow should achieve, how you will measure it and when you expect results, so every automation stays tied to a target.",
+            "Map Your Customer Journey: List the key moments from first visit to renewal and choose where a timely message helps most. Begin with the moments that bring the most value to customers, then expand step by step.",
+            "Build Simple Flows First: Launch short sequences with one trigger and two or three steps, such as a welcome series. Simple flows are easier to test, explain to your team and improve steadily over the following months.",
+            "Keep Your Data Clean: Merge duplicate contacts, remove old addresses and check that fields sync with your CRM. Clean data keeps segments accurate and stops your messages from reaching the wrong people at the wrong time.",
+            "Test and Measure Often: Try new subject lines, send times and offers in small batches. Regular tests show what your audience responds to and help you lift your results a little more with every single send.",
+            "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "smarter-audience-segments",
+      "title": "Segmenting Your Audience the Smart Way",
+      "titleLines": [
+        "Segmenting Your Audience the",
+        "Smart Way"
+      ],
+      "excerpt": "Sort contacts by what they do and send every segment the message it needs.",
+      "date": "20 Jan, 2024",
+      "cover": "figures",
+      "author": {
+        "name": "Ryan Mercer",
+        "role": "Marketing Ops Lead",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Marketing teams today juggle more channels, more data and more tools than ever before. With daily campaigns, shifting budgets and competing launches, a clear automation setup is what keeps the work moving without late nights. In this article, we look at why marketing automation matters and share practical steps for building flows that save time, cut busywork and help your whole team reach the targets it sets for itself each quarter."
+        },
+        {
+          "type": "heading",
+          "text": "Why Automation Matters for Your Team:"
+        },
+        {
+          "type": "paragraph",
+          "text": "A thoughtful automation setup is the backbone of a calm, productive marketing team that ships on time. Here are a few reasons it pays off:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Saves Hours Every Week: Automated flows take care of repeat tasks like follow-ups, tagging and reporting, so your team can spend its hours on strategy, creative work and the campaigns that move revenue the most each month. This is where the biggest gains appear first.",
+            "Lowers Pressure: Manual sends and last-minute checks often lead to mistakes, rushed weekends and tired teams. By letting triggers handle the timing, you reduce errors and keep a steadier, healthier pace across every launch you run.",
+            "Improves Consistency: Automation closes the small gaps between tools, keeps every contact on the right track and makes sure no lead is forgotten. The result is cleaner data, fewer surprises and campaigns you can rely on.",
+            "Hits Every Deadline: Launch dates matter to sales, partners and customers alike, and scheduled workflows make sure each message goes out exactly when it should. This builds trust across your company and makes marketing the team that everyone in the business can count on to deliver.",
+            "Supports Clear Goals: Automation lets you link every flow to a target, from sign-ups to renewals. By tying campaigns to measurable outcomes and reviewing them each week, you make steady progress toward the growth numbers your business has planned for the year ahead."
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "Teams that hand routine marketing tasks to automation get their time back for real thinking. The best campaigns start when people stop chasing spreadsheets and begin testing fresh ideas every week."
+        },
+        {
+          "type": "heading",
+          "text": "Practical Steps to Get Automation Right:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Start With Clear Goals: Decide what each flow should achieve, how you will measure it and when you expect results, so every automation stays tied to a target.",
+            "Map Your Customer Journey: List the key moments from first visit to renewal and choose where a timely message helps most. Begin with the moments that bring the most value to customers, then expand step by step.",
+            "Build Simple Flows First: Launch short sequences with one trigger and two or three steps, such as a welcome series. Simple flows are easier to test, explain to your team and improve steadily over the following months.",
+            "Keep Your Data Clean: Merge duplicate contacts, remove old addresses and check that fields sync with your CRM. Clean data keeps segments accurate and stops your messages from reaching the wrong people at the wrong time.",
+            "Test and Measure Often: Try new subject lines, send times and offers in small batches. Regular tests show what your audience responds to and help you lift your results a little more with every single send.",
+            "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "personal-mobile-campaigns",
+      "title": "Mobile Campaigns That Feel Personal Again",
+      "titleLines": [
+        "Mobile Campaigns That Feel",
+        "Personal Again"
+      ],
+      "excerpt": "Use timing, location and past clicks to make each push message relevant again.",
+      "date": "20 Jan, 2024",
+      "cover": "phoneGradient",
+      "author": {
+        "name": "Ryan Mercer",
+        "role": "Marketing Ops Lead",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Marketing teams today juggle more channels, more data and more tools than ever before. With daily campaigns, shifting budgets and competing launches, a clear automation setup is what keeps the work moving without late nights. In this article, we look at why marketing automation matters and share practical steps for building flows that save time, cut busywork and help your whole team reach the targets it sets for itself each quarter."
+        },
+        {
+          "type": "heading",
+          "text": "Why Automation Matters for Your Team:"
+        },
+        {
+          "type": "paragraph",
+          "text": "A thoughtful automation setup is the backbone of a calm, productive marketing team that ships on time. Here are a few reasons it pays off:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Saves Hours Every Week: Automated flows take care of repeat tasks like follow-ups, tagging and reporting, so your team can spend its hours on strategy, creative work and the campaigns that move revenue the most each month. This is where the biggest gains appear first.",
+            "Lowers Pressure: Manual sends and last-minute checks often lead to mistakes, rushed weekends and tired teams. By letting triggers handle the timing, you reduce errors and keep a steadier, healthier pace across every launch you run.",
+            "Improves Consistency: Automation closes the small gaps between tools, keeps every contact on the right track and makes sure no lead is forgotten. The result is cleaner data, fewer surprises and campaigns you can rely on.",
+            "Hits Every Deadline: Launch dates matter to sales, partners and customers alike, and scheduled workflows make sure each message goes out exactly when it should. This builds trust across your company and makes marketing the team that everyone in the business can count on to deliver.",
+            "Supports Clear Goals: Automation lets you link every flow to a target, from sign-ups to renewals. By tying campaigns to measurable outcomes and reviewing them each week, you make steady progress toward the growth numbers your business has planned for the year ahead."
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "Teams that hand routine marketing tasks to automation get their time back for real thinking. The best campaigns start when people stop chasing spreadsheets and begin testing fresh ideas every week."
+        },
+        {
+          "type": "heading",
+          "text": "Practical Steps to Get Automation Right:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Start With Clear Goals: Decide what each flow should achieve, how you will measure it and when you expect results, so every automation stays tied to a target.",
+            "Map Your Customer Journey: List the key moments from first visit to renewal and choose where a timely message helps most. Begin with the moments that bring the most value to customers, then expand step by step.",
+            "Build Simple Flows First: Launch short sequences with one trigger and two or three steps, such as a welcome series. Simple flows are easier to test, explain to your team and improve steadily over the following months.",
+            "Keep Your Data Clean: Merge duplicate contacts, remove old addresses and check that fields sync with your CRM. Clean data keeps segments accurate and stops your messages from reaching the wrong people at the wrong time.",
+            "Test and Measure Often: Try new subject lines, send times and offers in small batches. Regular tests show what your audience responds to and help you lift your results a little more with every single send.",
+            "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "data-driven-growth-workflows",
+      "title": "Scaling Growth With Data-Driven Workflows",
+      "titleLines": [
+        "Scaling Growth With Data-Driven",
+        "Workflows"
+      ],
+      "excerpt": "Connect your reports to triggers so every campaign improves while it is running.",
+      "date": "20 Jan, 2024",
+      "cover": "rocket",
+      "author": {
+        "name": "Ryan Mercer",
+        "role": "Marketing Ops Lead",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Marketing teams today juggle more channels, more data and more tools than ever before. With daily campaigns, shifting budgets and competing launches, a clear automation setup is what keeps the work moving without late nights. In this article, we look at why marketing automation matters and share practical steps for building flows that save time, cut busywork and help your whole team reach the targets it sets for itself each quarter."
+        },
+        {
+          "type": "heading",
+          "text": "Why Automation Matters for Your Team:"
+        },
+        {
+          "type": "paragraph",
+          "text": "A thoughtful automation setup is the backbone of a calm, productive marketing team that ships on time. Here are a few reasons it pays off:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Saves Hours Every Week: Automated flows take care of repeat tasks like follow-ups, tagging and reporting, so your team can spend its hours on strategy, creative work and the campaigns that move revenue the most each month. This is where the biggest gains appear first.",
+            "Lowers Pressure: Manual sends and last-minute checks often lead to mistakes, rushed weekends and tired teams. By letting triggers handle the timing, you reduce errors and keep a steadier, healthier pace across every launch you run.",
+            "Improves Consistency: Automation closes the small gaps between tools, keeps every contact on the right track and makes sure no lead is forgotten. The result is cleaner data, fewer surprises and campaigns you can rely on.",
+            "Hits Every Deadline: Launch dates matter to sales, partners and customers alike, and scheduled workflows make sure each message goes out exactly when it should. This builds trust across your company and makes marketing the team that everyone in the business can count on to deliver.",
+            "Supports Clear Goals: Automation lets you link every flow to a target, from sign-ups to renewals. By tying campaigns to measurable outcomes and reviewing them each week, you make steady progress toward the growth numbers your business has planned for the year ahead."
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "Teams that hand routine marketing tasks to automation get their time back for real thinking. The best campaigns start when people stop chasing spreadsheets and begin testing fresh ideas every week."
+        },
+        {
+          "type": "heading",
+          "text": "Practical Steps to Get Automation Right:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Start With Clear Goals: Decide what each flow should achieve, how you will measure it and when you expect results, so every automation stays tied to a target.",
+            "Map Your Customer Journey: List the key moments from first visit to renewal and choose where a timely message helps most. Begin with the moments that bring the most value to customers, then expand step by step.",
+            "Build Simple Flows First: Launch short sequences with one trigger and two or three steps, such as a welcome series. Simple flows are easier to test, explain to your team and improve steadily over the following months.",
+            "Keep Your Data Clean: Merge duplicate contacts, remove old addresses and check that fields sync with your CRM. Clean data keeps segments accurate and stops your messages from reaching the wrong people at the wrong time.",
+            "Test and Measure Often: Try new subject lines, send times and offers in small batches. Regular tests show what your audience responds to and help you lift your results a little more with every single send.",
+            "Review and Refine: Check your flow reports every month and look for the steps where people drop off. Be ready to change timing, content or audience as your product, your market and your customers keep growing."
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "my-first-post",
+      "title": "我的第一篇文章 标题后半段222222222222222222222222222222222222222222222222222",
+      "titleLines": [
+        "我的第一篇文章",
+        "标题后半段"
+      ],
+      "excerpt": "一句话摘要，显示在文章卡片上。",
+      "date": "09 Dec, 2026",
+      "cover": "rocket",
+      "author": {
+        "name": "小李",
+        "role": "作者",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "这里是正文第一段。"
+        },
+        {
+          "type": "heading",
+          "text": "小标题"
+        },
+        {
+          "type": "paragraph",
+          "text": "小标题下面的正文。"
+        },
+        {
+          "type": "list",
+          "items": [
+            "列表项一",
+            "列表项二"
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "这里是一句加粗引用的话。"
+        }
+      ]
+    },
+    {
+      "slug": "my-second-post",
+      "title": "第二篇文章 标题后半段",
+      "titleLines": [
+        "第二篇文章",
+        "标题后半段"
+      ],
+      "excerpt": "第二篇的摘要，一句话说清这篇讲什么。",
+      "date": "09 Dec, 2026",
+      "cover": "robot",
+      "author": {
+        "name": "小李",
+        "role": "作者",
+        "photo": "glasses"
+      },
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "开头第一段，先把读者带进来。"
+        },
+        {
+          "type": "heading",
+          "text": "第一个小标题"
+        },
+        {
+          "type": "paragraph",
+          "text": "小标题下面的正文内容。"
+        },
+        {
+          "type": "paragraph",
+          "text": "可以继续写第二段正文。"
+        },
+        {
+          "type": "heading",
+          "text": "第二个小标题"
+        },
+        {
+          "type": "list",
+          "items": [
+            "要点一",
+            "要点二",
+            "要点三"
+          ]
+        },
+        {
+          "type": "quote",
+          "text": "这里放一句想强调的重点。"
+        }
+      ]
+    }
+  ]
+}
