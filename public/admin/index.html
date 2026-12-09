@@ -319,6 +319,17 @@ let selectedSlugs = new Set();
 function authHeaders() {
   return { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' };
 }
+/**
+ * 读取文章数据用的请求头。
+ *
+ * GitHub 的 Contents API 在文件超过 1MB 时，JSON 响应里的 content 字段会变成
+ * 空字符串（encoding 变成 "none"），于是 JSON.parse 会抛
+ * "Unexpected end of JSON input"，后台直接打不开。改用 raw 媒体类型可以拿到
+ * 文件的原始文本，不受 1MB 限制。
+ */
+function rawHeaders() {
+  return { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github.raw' };
+}
 function showToast(msg, type) {
   const el = document.getElementById('toast');
   el.textContent = msg;
@@ -432,12 +443,44 @@ async function getSha() {
   return d.sha;
 }
 
+/**
+ * 读取文章数据。
+ *
+ * 优先用 raw 媒体类型直接拿文本（不受 1MB 限制）；万一接口仍返回 JSON
+ * （比如某些边缘节点不支持 raw），则回退到解析 base64 的 content 字段。
+ */
+async function fetchPostsRaw() {
+  const url = `${API}/repos/${REPO}/contents/${FILE}?ref=main&t=${Date.now()}`;
+  const r = await fetch(url, { headers: rawHeaders() });
+  if (!r.ok) throw new Error('读取文章失败（HTTP ' + r.status + '）：' + (await r.text().catch(() => '')).slice(0, 120));
+
+  const text = await r.text();
+  const trimmed = text.trimStart();
+
+  if (!trimmed) throw new Error('文章数据为空');
+
+  // 不能靠首字符判断是哪种格式：raw 模式返回的文件内容本身也是以 "{" 开头的
+  // JSON。真正的区分点是标准 API 响应带 "content" 字段，raw 响应不带。
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    throw new Error('文章数据不是合法 JSON：' + e.message);
+  }
+
+  if (parsed && typeof parsed === 'object' && 'content' in parsed) {
+    // 标准 API 响应：content 里是 base64 编码的文件内容。
+    if (!parsed.content) throw new Error('文章数据为空：GitHub 未返回 content 字段');
+    return JSON.parse(decodeB64(parsed.content)).posts;
+  }
+
+  // raw 响应：直接就是文章数据。
+  return parsed.posts;
+}
+
 async function loadPosts() {
   try {
-    const r = await fetch(`${API}/repos/${REPO}/contents/${FILE}?ref=main&t=${Date.now()}`, { headers: authHeaders() });
-    if (!r.ok) throw new Error('读取文章失败（HTTP ' + r.status + '）');
-    const d = await r.json();
-    posts = JSON.parse(decodeB64(d.content)).posts;
+    posts = await fetchPostsRaw();
     renderList();
   } catch (e) {
     showToast(e.message, 'err');
@@ -683,9 +726,19 @@ function splitTitle(title) {
 
 async function commitPosts(message) {
   const sha = await getSha();
+  const json = JSON.stringify({ posts }, null, 2);
+  // GitHub 的 Contents API 写入上限是 100MB，而 base64 会让请求体膨胀约 33%。
+  // 这里提前拦截并给出可操作的提示，避免用户等一个必然失败的请求。
+  const rawBytes = new Blob([json]).size;
+  if (rawBytes > 70 * 1024 * 1024) {
+    throw new Error(
+      '文章数据已达 ' + (rawBytes / 1024 / 1024).toFixed(1) + 'MB，接近 GitHub 单文件写入上限（100MB）。' +
+      '请先拆分数据文件再发布。'
+    );
+  }
   const body = {
     message,
-    content: encodeB64(JSON.stringify({ posts }, null, 2)),
+    content: encodeB64(json),
     sha,
     branch: 'main'
   };
