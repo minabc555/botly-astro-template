@@ -1,0 +1,71 @@
+# Pages CMS 配置
+# ------------------------------------------------------------------
+# 说明：本模板（Botly Astro）的内容并非标准 Astro Markdown 集合，
+# 而是集中写在 TypeScript 数据文件里。Pages CMS 的表单字段编辑
+# 仅支持 Markdown / JSON / YAML / TOML 等结构化文件，
+# 因此这里用「源码编辑」模式（format: code）暴露各内容文件：
+# 在 CMS 中打开即带 TypeScript 语法高亮的编辑器，保存后自动提交到 GitHub。
+#
+# 各文件内容对照：
+#   blog.ts         博客文章列表、文章摘要、正文 blocks
+#   case-studies.ts 客户案例
+#   home.ts         首页各区块文案（Hero / 功能 / 定价 / 用户评价等）
+#   pricing.ts      定价页标题与对比表
+#   shared.ts       共享内容（FAQ / CTA / 合作品牌 / 集成）
+#   not-found.ts    404 页面文案
+#   site.ts         站点全局设置（品牌名、导航菜单、页脚）
+#   photos.ts       图片资源引用
+# ------------------------------------------------------------------
+
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: blog
+    label: 博客文章 (blog.ts)
+    type: file
+    path: src/content/blog.ts
+    format: code
+
+  - name: case-studies
+    label: 客户案例 (case-studies.ts)
+    type: file
+    path: src/content/case-studies.ts
+    format: code
+
+  - name: home
+    label: 首页内容 (home.ts)
+    type: file
+    path: src/content/home.ts
+    format: code
+
+  - name: pricing
+    label: 定价页 (pricing.ts)
+    type: file
+    path: src/content/pricing.ts
+    format: code
+
+  - name: shared
+    label: 共享内容 (shared.ts)
+    type: file
+    path: src/content/shared.ts
+    format: code
+
+  - name: not-found
+    label: 404 页面 (not-found.ts)
+    type: file
+    path: src/content/not-found.ts
+    format: code
+
+  - name: site
+    label: 站点设置 (site.ts)
+    type: file
+    path: src/data/site.ts
+    format: code
+
+  - name: photos
+    label: 图片资源 (photos.ts)
+    type: file
+    path: src/data/photos.ts
+    format: code
