@@ -1,0 +1,72 @@
+// =============================================================================
+// 10 万篇文章规模的 wrangler 配置
+// =============================================================================
+// 这是一份「未来配置」，当前不生效。启用步骤见 docs/10万篇配置指南.md。
+//
+// 用法：
+//   1. pnpm add @astrojs/cloudflare@^14    （Astro 7 需要 v14+）
+//   2. npx wrangler d1 create blog-db       → 把返回的 database_id 填到下面
+//   3. npx wrangler r2 bucket create blog-bodies
+//   4. npx wrangler d1 execute blog-db --file=./migrations/0001_init.sql
+//   5. npx wrangler d1 execute blog-db --file=./scripts/sync-to-d1.sql
+//   6. 把 wrangler.jsonc 换成 wrangler.10w.jsonc 的内容
+//
+// ⚠️ 三个必须记住的坑（都是官方文档明确警告过的）：
+//   a) 不要设 "run_worker_first": true —— 图片/CSS/JS 全部先进 Worker，
+//      白烧每天 10 万次请求额度。必须用数组模式精确指定路由。
+//   b) 不要在顶层开 "cache": { "enabled": true } —— 开启后静态资源请求
+//      也要按标准费率计费（原本免费无限），会挤占额度池。
+//      SSR 页面的缓存请用 Worker 内的 caches.default，见 src/middleware.ts。
+//   c) Astro 6+ 的 main 指向 adapter 提供的统一入口，不是 dist/_worker.js。
+// =============================================================================
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "botly-astro-template",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // SSR 入口。Astro 6+ 统一到这个路径，由 adapter 处理。
+  "main": "@astrojs/cloudflare/entrypoints/server",
+
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // 关键：让未命中静态资源的请求落到 Worker 处理，而不是 404。
+    "not_found_handling": "none",
+    // 只有需要动态渲染的路由才进 Worker，其余由边缘直接投递（免费无限）。
+    "run_worker_first": [
+      "/blog/*",
+      "/category/*",
+      "/tag/*",
+      "/archive/*",
+      "/search-index.json",
+      "/rss.xml"
+    ]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "blog-db",
+      // ← 换成 npx wrangler d1 create blog-db 返回的 id
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+
+  "r2_buckets": [
+    {
+      "binding": "BODIES",
+      "bucket_name": "blog-bodies"
+    }
+  ],
+
+  "observability": {
+    "enabled": true
+  }
+
+  // ⚠️ 关于顶层 "cache"：
+  //   不要开。Workers Cache 命中虽不耗 CPU，但缓存请求（含静态资源）
+  //   按标准费率计费，会把图片流量拉进额度池。
+  //   SSR 缓存用 src/middleware.ts 里的 caches.default 手动做。
+  //   升到 Workers Paid 之后，再考虑改用 Astro 的 cacheCloudflare() provider。
+}

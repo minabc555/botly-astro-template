@@ -7,7 +7,9 @@
   "exclude": [
     "dist",
     "node_modules",
-    ".aymu"
+    ".aymu",
+    "src/lib/db.ts",
+    "src/middleware.ts"
   ],
   "compilerOptions": {
     "moduleResolution": "bundler",
