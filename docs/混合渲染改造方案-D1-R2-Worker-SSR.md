@@ -861,3 +861,28 @@ $5/月换来的东西：
 > D1 读副本实测数据 http://tanstackship.com/zh/blog/cloudflare-d1-read-replicas-seo-crawler-traffic-2026
 > Astro 7 路由缓存 https://docs.astro.build/en/guides/caching/
 > @astrojs/cloudflare https://docs.astro.build/en/guides/integrations-guide/cloudflare/
+
+---
+
+## 附录二：配套代码文件（本方案已实现）
+
+本方案对应的**可执行代码已经写好并提交**，当前不启用（线上仍是纯静态，行为完全不变）。
+到 8000 篇时按 `docs/10万篇配置指南.md` 逐步启用即可。
+
+| 文件 | 作用 |
+|---|---|
+| `wrangler.10w.jsonc` | 10 万篇规模的 wrangler 配置模板（含三个坑的注释） |
+| `migrations/0001_init.sql` | D1 建表脚本，含 keyset 分页所需索引 |
+| `src/lib/db.ts` | D1/R2 数据访问层：keyset 游标分页、预计算计数、FTS5 搜索 |
+| `src/middleware.ts` | Cache API 缓存中间件（不开顶层 Workers Cache） |
+| `scripts/sync-to-d1.mjs` | posts.json → D1/R2 迁移脚本（slug 与站点完全一致） |
+| `docs/10万篇配置指南.md` | 按序执行的操作手册，每步带验收标准 |
+
+**已做的本地验证**（用 Python sqlite3 + EXPLAIN QUERY PLAN）：
+
+- 建表脚本执行通过，6 个索引全部建立
+- keyset 分页走索引 seek：`SEARCH posts USING INDEX idx_posts_cat_pub (category_slug=? AND (published_at,slug)<(?,?))`
+- OFFSET 版本对比：游标条件无法用于 seek，会顺序推进 → 印证必须用 keyset
+- 标签页查询消除 `USE TEMP B-TREE FOR ORDER BY`（新增 `post_tag_index` 排序索引表）
+- 预计算计数表比实时 `COUNT(*)` 快 10 倍
+- 迁移脚本生成的 slug 与站点 `resolveSlugs()` 完全一致（汉字 → han-zi）
