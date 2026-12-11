@@ -644,7 +644,19 @@ ${urls}
 };
 ```
 
-⚠️ **10 万 URL 必须分片**：Google 官方限制单文件 5 万 URL / 50MB 未压缩。正确做法是生成 `sitemap-index.xml` + 多个 `sitemap-0.xml`、`sitemap-1.xml`、`sitemap-2.xml`。
+⚠️ **10 万 URL 必须分片**：Google 官方限制单文件 5 万 URL / 50MB 未压缩。
+
+**分片数怎么算**（`@astrojs/sitemap` 源码 `write-sitemap-chunk.js` 默认 `limit = 5e4`，与 Google 上限一致）：
+
+| 文章数 | 需要的分片文件 |
+|---|---|
+| 15,000 | **1 个**（`sitemap-0.xml`） |
+| 50,000 | 1 个（刚好卡满） |
+| 100,000 | **2 个**（`sitemap-0.xml` + `sitemap-1.xml`） |
+
+正确做法是生成 `sitemap-index.xml` + 若干 `sitemap-N.xml`，索引里列出全部分片。
+
+> 注：不是 3 个。早期版本文档里写的「45000 分片 / 3 个分片」有误，已修正。
 
 ⚠️ **别忘了 sitemap 也要缓存**：Googlebot 抓 sitemap 是集中时段的高并发请求，不缓存很容易撞 Worker 请求额度。
 

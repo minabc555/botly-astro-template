@@ -51,7 +51,7 @@ export default defineConfig({
   // React powers the interactive islands (menus, toggles, marquees, scroll effects).
   integrations: [
     react(),
-    // Generates /sitemap-index.xml (sharded at 45,000 URLs per file) so search
+    // Generates /sitemap-index.xml (sharded at 50,000 URLs per file) so search
     // engines can discover every article. The /rss.xml feed is a separate page.
     sitemap({
       // The admin panel must never be indexed — it is a local-only tool.
