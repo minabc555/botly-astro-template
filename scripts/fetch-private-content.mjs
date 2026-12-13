@@ -45,11 +45,11 @@ async function listFiles(dir) {
   while (queue.length) {
     const current = queue.shift();
     const url = `${API}/repos/${REPO}/contents/${dir}${current ? '/' + current : ''}`;
-    const res = await fetch(url, { headers: HEADERS });
-    if (!res.ok) {
-      if (res.status === 404) return out;
-      throw new Error(`${url} -> HTTP ${res.status}`);
-    }
+    const res = await fetchWithRetry(url).catch((err) => {
+      if (err.message.includes('HTTP 404')) return null;
+      throw err;
+    });
+    if (!res) return out;
     const items = await res.json();
     for (const item of items) {
       if (item.type === 'dir') {
@@ -75,6 +75,35 @@ const HEADERS = {
   'User-Agent': 'botly-build',
 };
 
+/**
+ * 带重试的 fetch。构建容器的网络抖动是常态，
+ * 单次失败就中断构建会让线上无故停留在旧版本。
+ */
+async function fetchWithRetry(url, attempts = 4) {
+  let lastErr = '';
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const res = await fetch(url, { headers: HEADERS });
+      if (res.status === 404) {
+        // 404 是确定性结果（路径不存在），重试没意义
+        const err = new Error(`HTTP 404`);
+        err.status = 404;
+        throw err;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res;
+    } catch (err) {
+      if (err.status === 404) throw err;
+      lastErr = err.message;
+      if (i < attempts) {
+        console.warn(`[fetch-private] 第 ${i} 次请求失败（${lastErr}），重试中...`);
+        await new Promise((r) => setTimeout(r, 2000 * i));
+      }
+    }
+  }
+  throw new Error(`${url} -> ${lastErr}`);
+}
+
 async function main() {
   console.log(`[fetch-private] 拉取私有内容: ${PRIVATE_REPO}`);
 
@@ -95,9 +124,13 @@ async function main() {
     const target = path.join(ROOT, file.path);
     fs.mkdirSync(path.dirname(target), { recursive: true });
 
-    const res = await fetch(file.url, { headers: HEADERS });
+    // 走 API 的 blob 接口下载，不要用 list 返回的 download_url：
+    // download_url 指向 raw.githubusercontent.com，那个域名在部分网络环境
+    // 下不可用（返回 404），而 api.github.com 是通的。
+    const res = await fetchWithRetry(`${API}/repos/${REPO}/git/blobs/${file.sha}`);
     if (!res.ok) throw new Error(`下载 ${file.path} -> HTTP ${res.status}`);
-    const buf = Buffer.from(await res.arrayBuffer());
+    const json = await res.json();
+    const buf = Buffer.from(json.content || '', 'base64');
     fs.writeFileSync(target, buf);
     written++;
   }
