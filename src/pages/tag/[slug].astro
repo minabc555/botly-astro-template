@@ -28,6 +28,6 @@ const description = `标签 ${tag.name} —— 共 ${tag.count} 篇文章。`;
     breadcrumb={[{ label: '首页', href: '/' }, { label: '标签' }, { label: tag.name }]}
     currentPage={1}
     totalPages={pages.length}
-    hrefFor={(p) => (p === 1 ? `/tag/${tag.slug}` : `/tag/${tag.slug}/page/${p}`)}
+    hrefFor={(p: number) => (p === 1 ? `/tag/${tag.slug}` : `/tag/${tag.slug}/page/${p}`)}
   />
 </ZBlogLayout>

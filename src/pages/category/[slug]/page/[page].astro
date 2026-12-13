@@ -37,6 +37,6 @@ const description = `${category.name} —— 第 ${page} 页。`;
     ]}
     currentPage={page}
     totalPages={pages.length}
-    hrefFor={(n) => (n === 1 ? `/category/${category.slug}` : `/category/${category.slug}/page/${n}`)}
+    hrefFor={(n: number) => (n === 1 ? `/category/${category.slug}` : `/category/${category.slug}/page/${n}`)}
   />
 </ZBlogLayout>

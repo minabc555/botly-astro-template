@@ -21,6 +21,6 @@ const description = `全部文章归档，第 ${page} 页。`;
     breadcrumb={[{ label: '首页', href: '/' }, { label: '全部文章', href: '/blog' }, { label: `第 ${page} 页` }]}
     currentPage={page}
     totalPages={totalPostPages}
-    hrefFor={(n) => (n === 1 ? '/blog' : `/blog/page/${n}`)}
+    hrefFor={(n: number) => (n === 1 ? '/blog' : `/blog/page/${n}`)}
   />
 </ZBlogLayout>

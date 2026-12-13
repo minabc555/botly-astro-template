@@ -38,6 +38,6 @@ const description = `${label} 发布的文章，第 ${page} 页。`;
     ]}
     currentPage={page}
     totalPages={pages.length}
-    hrefFor={(n) => (n === 1 ? `/archive/${month.key}` : `/archive/${month.key}/page/${n}`)}
+    hrefFor={(n: number) => (n === 1 ? `/archive/${month.key}` : `/archive/${month.key}/page/${n}`)}
   />
 </ZBlogLayout>
