@@ -12,8 +12,8 @@
   "scripts": {
     "dev": "astro dev",
     "check": "astro check",
-    "fetch:private": "bash scripts/fetch-private-content.sh",
-    "build": "bash scripts/fetch-private-content.sh && astro check && astro build && node scripts/strip-admin.mjs",
+    "fetch:private": "node scripts/fetch-private-content.mjs",
+    "build": "node scripts/fetch-private-content.mjs && astro check && astro build && node scripts/strip-admin.mjs",
     "build:only": "astro build",
     "preview": "astro preview"
   },
