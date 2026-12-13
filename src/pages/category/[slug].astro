@@ -1,12 +1,9 @@
 ---
-// One page per category: /category/growth/, /category/tech/, ...
-// The articles of a category are paginated like the main archive, so a
-// category with hundreds of articles still loads in one small page.
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import BlogArchive from '../../sections/blog-archive/BlogArchive.astro';
+// 分类首页
+import ZBlogLayout from '../../layouts/ZBlogLayout.astro';
+import ZBlogArchive from '../../components/ZBlogArchive.astro';
 import {
   TERM_POSTS_PER_PAGE,
-  blogSidebar,
   categories,
   gridPosts,
   paginate,
@@ -21,17 +18,16 @@ export function getStaticPaths() {
 }
 
 const { category, pages } = Astro.props;
-const description = `Articles filed under ${category.name} — ${category.count} posts in total.`;
+const description = `${category.name} —— 共 ${category.count} 篇文章。`;
 ---
 
-<SiteLayout title={category.name} description={description}>
-  <BlogArchive
+<ZBlogLayout title={category.name} description={description} active="category" titleRule="category" titleVars={{ catname: category.name }}>
+  <ZBlogArchive
     title={category.name}
     posts={gridPosts(pages[0] ?? [])}
     breadcrumb={[{ label: '首页', href: '/' }, { label: '分类' }, { label: category.name }]}
     currentPage={1}
     totalPages={pages.length}
-    hrefFor={(page) => (page === 1 ? `/category/${category.slug}` : `/category/${category.slug}/page/${page}`)}
-    sidebar={blogSidebar}
+    hrefFor={(p) => (p === 1 ? `/category/${category.slug}` : `/category/${category.slug}/page/${p}`)}
   />
-</SiteLayout>
+</ZBlogLayout>

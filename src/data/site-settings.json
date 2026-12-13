@@ -1,0 +1,74 @@
+{
+  "basic": {
+    "logo": "/zblog/img/logo.png",
+    "nightLogo": "/zblog/img/nightlogo.png",
+    "tLogin": "<a href=\"#\">登录</a><a href=\"#\">注册</a>",
+    "tManage": "<a href=\"#\">后台管理</a>",
+    "color": "#216de8",
+    "fixedNav": "",
+    "lazy": "",
+    "ajaxLoad": "",
+    "thumbsNo": "",
+    "tongji": "",
+    "beian": ""
+  },
+  "seo": {
+    "enabled": "1",
+    "separator": " - ",
+    "titleHome": "%name% - %subname%",
+    "titleCat": "%catname% - %name%",
+    "titleArticle": "%articletitle% - %catname% - %name%",
+    "titlePage": "%articletitle% - %name%",
+    "titleTag": "%tagname% - %name%",
+    "titleOther": "%title% - %name%",
+    "homepageTitle": "",
+    "homepageKeywords": "",
+    "homepageDescription": ""
+  },
+  "home": {
+    "slide": "1",
+    "slideRecommend": "",
+    "noticeTitle": "fa-bullhorn",
+    "noticeText": "",
+    "links": "1"
+  },
+  "post": {
+    "author": "1",
+    "authorImg": "/zblog/img/3.jpg",
+    "authorAvatar": "/zblog/img/1.jpg",
+    "authorOn": "",
+    "categoryOn": "",
+    "timeOn": "",
+    "viewNumsOn": "",
+    "editBtn": "",
+    "prevNext": "1",
+    "copyright": "1",
+    "copyrightText": "本文首发于 Botly，转载请注明出处。",
+    "related": "1"
+  },
+  "ad": {
+    "listTopOn": "",
+    "listTopCode": "",
+    "listBottomOn": "",
+    "listBottomCode": "",
+    "articleTopOn": "",
+    "articleTopCode": "",
+    "articleBottomOn": "",
+    "articleBottomCode": ""
+  },
+  "slides": [
+    {
+      "title": "模板幻灯片演示",
+      "img": "/zblog/img/1.jpg",
+      "url": "/blog/",
+      "order": "1"
+    }
+  ],
+  "featured": {
+    "enabled": "",
+    "count": "4"
+  },
+  "footerCopyright": "Copyright © 2026 Botly",
+  "_placeholder": true,
+  "_note": "真实站点配置位于私有仓库 minabc555/botly-private-content，构建时拉取覆盖。"
+}

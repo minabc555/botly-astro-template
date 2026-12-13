@@ -1,28 +1,82 @@
 ---
-// One page per study in src/content/case-studies.ts.
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import CaseHero from '../../sections/case-hero/CaseHero.astro';
-import ArticleProse from '../../sections/article-prose/ArticleProse.astro';
-import IntegrationPills from '../../sections/integration-pills/IntegrationPills.astro';
-import TestimonialMarquee from '../../sections/testimonial-marquee/TestimonialMarquee.astro';
-import InsightCards from '../../sections/insight-cards/InsightCards.astro';
+// 案例详情 —— 全站统一 San_NewMedia 风格（复用文章页结构）
+import ZBlogLayout from '../../layouts/ZBlogLayout.astro';
 import { caseStudies, type CaseStudy } from '../../content/case-studies';
-import { caseBody, caseHero } from '../../content/case-studies';
-import { integrations } from '../../content/shared';
-import { testimonials } from '../../content/home';
-import { insights } from '../../content/home';
 
 export function getStaticPaths() {
   return caseStudies.map((item) => ({ params: { slug: item.slug }, props: { item } }));
 }
 
 const { item } = Astro.props as { item: CaseStudy };
+
+const thumbImages = ['/zblog/img/1.jpg', '/zblog/img/2.jpg', '/zblog/img/3.jpg', '/zblog/img/4.jpg', '/zblog/img/5.jpg'];
+
+/** 相邻案例 */
+const idx = caseStudies.findIndex((c) => c.slug === item.slug);
+const prevItem = idx > 0 ? caseStudies[idx - 1] : null;
+const nextItem = idx < caseStudies.length - 1 ? caseStudies[idx + 1] : null;
+
+const tagColors = ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'];
+const tags = ['营销自动化', '案例', item.company];
 ---
 
-<SiteLayout title={item.titleLines.join(' ')} description={item.excerpt} type="article" cta>
-  <CaseHero {...caseHero(item)} />
-  <ArticleProse {...caseBody(item)} />
-  <IntegrationPills {...integrations} />
-  <TestimonialMarquee {...testimonials} />
-  <InsightCards {...insights} />
-</SiteLayout>
+<ZBlogLayout title={item.title} description={item.excerpt} active="case">
+  <div class="crumb"><i>◆</i><a href="/">首页</a><span class="sep">›</span><a href="/case-study">案例</a><span class="sep">›</span>正文</div>
+
+  <div class="article-container">
+    <div class="post_tit">
+      <h1>{item.title}</h1>
+      <div class="info">
+        <span class="post-list-cat"><a href="/case-study">成功案例</a></span>
+        <span>{item.company}</span>
+        <span class="controls">
+          <i id="decreaseFont" title="减小字体">A-</i><i id="resetFont" title="重置字体">A</i><i id="increaseFont" title="增大字体">A+</i>
+        </span>
+      </div>
+    </div>
+
+    <div class="article_content" id="articleContent">
+      {item.blocks.map((block) => {
+        if (block.type === 'paragraph') return <p>{block.text}</p>;
+        if (block.type === 'heading') return <h2>{block.text}</h2>;
+        if (block.type === 'list') return <ul>{block.items.map((x) => <li>{x}</li>)}</ul>;
+        if (block.type === 'quote') return <blockquote><p>{block.text}</p></blockquote>;
+        if (block.type === 'code') return <pre><code>{block.code}</code></pre>;
+        return null;
+      })}
+    </div>
+
+    <div class="share">本文由 Botly 发布，客户案例仅供参考。</div>
+
+    <div class="post-tag">{tags.map((t, i) => <a href="#">{t}</a>)}</div>
+
+    {(prevItem || nextItem) && (
+      <div class="entry-page">
+        {prevItem && (
+          <div class="entry-page-prev" style={`background-image:url(${thumbImages[0]})`}>
+            <a href={`/case-study/${prevItem.slug}`}><span>← {prevItem.title}</span></a>
+            <div class="entry-page-info"><span class="pull-left">上一篇</span></div>
+          </div>
+        )}
+        {nextItem && (
+          <div class="entry-page-next" style={`background-image:url(${thumbImages[1]})`}>
+            <a href={`/case-study/${nextItem.slug}`}><span>{nextItem.title} →</span></a>
+            <div class="entry-page-info"><span class="pull-right">下一篇</span></div>
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+
+  <script is:inline>
+    (function () {
+      var article = document.getElementById('articleContent');
+      var base = 16, step = 2, min = 12, max = 22, cur = base;
+      function apply() { if (article) article.style.fontSize = cur + 'px'; }
+      var dec = document.getElementById('decreaseFont'), res = document.getElementById('resetFont'), inc = document.getElementById('increaseFont');
+      if (dec) dec.addEventListener('click', function () { cur = Math.max(min, cur - step); apply(); });
+      if (res) res.addEventListener('click', function () { cur = base; apply(); });
+      if (inc) inc.addEventListener('click', function () { cur = Math.min(max, cur + step); apply(); });
+    })();
+  </script>
+</ZBlogLayout>

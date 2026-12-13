@@ -1,6 +1,120 @@
 // Site-wide settings: brand, navigation, footer and contact. Edit them here once;
 // the header, footer and SEO head read this file.
 import { categories } from '../content/blog';
+import siteSettings from './site-settings.json';
+
+/**
+ * Settings the admin panel can change at runtime.
+ *
+ * They live in their own JSON file (src/data/site-settings.json) so the panel
+ * can rewrite them without touching this module. The groups mirror the
+ * San_NewMedia theme's own settings pages (基本 / SEO / 首页 / 文章 / 广告 /
+ * 幻灯片 / 精品推荐), so migrating between the two is a field-by-field job.
+ */
+export const editableSettings = {
+  basic: {
+    logo: siteSettings.basic?.logo ?? '/zblog/img/logo.png',
+    nightLogo: siteSettings.basic?.nightLogo ?? '/zblog/img/nightlogo.png',
+    tLogin: siteSettings.basic?.tLogin ?? '',
+    tManage: siteSettings.basic?.tManage ?? '',
+    color: siteSettings.basic?.color ?? '#216de8',
+    fixedNav: siteSettings.basic?.fixedNav ?? '',
+    lazy: siteSettings.basic?.lazy ?? '',
+    ajaxLoad: siteSettings.basic?.ajaxLoad ?? '',
+    thumbsNo: siteSettings.basic?.thumbsNo ?? '',
+    tongji: siteSettings.basic?.tongji ?? '',
+    beian: siteSettings.basic?.beian ?? '',
+  },
+  seo: {
+    enabled: siteSettings.seo?.enabled ?? '1',
+    separator: siteSettings.seo?.separator ?? ' - ',
+    titleHome: siteSettings.seo?.titleHome ?? '%name% - %subname%',
+    titleCat: siteSettings.seo?.titleCat ?? '%catname% - %name%',
+    titleArticle: siteSettings.seo?.titleArticle ?? '%articletitle% - %catname% - %name%',
+    titlePage: siteSettings.seo?.titlePage ?? '%articletitle% - %name%',
+    titleTag: siteSettings.seo?.titleTag ?? '%tagname% - %name%',
+    titleOther: siteSettings.seo?.titleOther ?? '%title% - %name%',
+    homepageTitle: siteSettings.seo?.homepageTitle ?? '',
+    homepageKeywords: siteSettings.seo?.homepageKeywords ?? '',
+    homepageDescription: siteSettings.seo?.homepageDescription ?? '',
+  },
+  home: {
+    slide: siteSettings.home?.slide ?? '1',
+    slideRecommend: siteSettings.home?.slideRecommend ?? '',
+    noticeTitle: siteSettings.home?.noticeTitle ?? '',
+    noticeText: siteSettings.home?.noticeText ?? '',
+    links: siteSettings.home?.links ?? '1',
+  },
+  post: {
+    author: siteSettings.post?.author ?? '1',
+    authorImg: siteSettings.post?.authorImg ?? '',
+    authorAvatar: siteSettings.post?.authorAvatar ?? '',
+    authorOn: siteSettings.post?.authorOn ?? '',
+    categoryOn: siteSettings.post?.categoryOn ?? '',
+    timeOn: siteSettings.post?.timeOn ?? '',
+    viewNumsOn: siteSettings.post?.viewNumsOn ?? '',
+    editBtn: siteSettings.post?.editBtn ?? '',
+    prevNext: siteSettings.post?.prevNext ?? '1',
+    copyright: siteSettings.post?.copyright ?? '1',
+    copyrightText: siteSettings.post?.copyrightText ?? '',
+    related: siteSettings.post?.related ?? '1',
+  },
+  ad: {
+    listTopOn: siteSettings.ad?.listTopOn ?? '',
+    listTopCode: siteSettings.ad?.listTopCode ?? '',
+    listBottomOn: siteSettings.ad?.listBottomOn ?? '',
+    listBottomCode: siteSettings.ad?.listBottomCode ?? '',
+    articleTopOn: siteSettings.ad?.articleTopOn ?? '',
+    articleTopCode: siteSettings.ad?.articleTopCode ?? '',
+    articleBottomOn: siteSettings.ad?.articleBottomOn ?? '',
+    articleBottomCode: siteSettings.ad?.articleBottomCode ?? '',
+  },
+  slides: siteSettings.slides ?? [],
+  featured: {
+    enabled: siteSettings.featured?.enabled ?? '',
+    count: siteSettings.featured?.count ?? '4',
+  },
+  /** Copyright line printed in the footer. */
+  footerCopyright: siteSettings.footerCopyright ?? 'Copyright © 2026 Botly',
+};
+
+/** Convenience shortcuts for the values used in more than one place. */
+export const siteColor = editableSettings.basic.color;
+export const siteNotice = editableSettings.home.noticeText;
+export const sitePostCopyright = editableSettings.post.copyrightText;
+export const siteSeparator = editableSettings.seo.separator;
+
+/**
+ * Build a page title from a template, the way the San_NewMedia theme does.
+ *
+ * The template uses placeholders: %name% (site name), %subname% (tagline),
+ * %catname% (category), %articletitle% (article title), %tagname% (tag),
+ * %title% (anything else). The separator between parts comes from the SEO
+ * settings, so changing it there changes every page title at once.
+ */
+export function buildTitle(template: string, vars: Record<string, string> = {}): string {
+  const sep = siteSeparator;
+  const values: Record<string, string> = {
+    name: site.name,
+    subname: site.tagline,
+    ...vars,
+  };
+  return template
+    .split(sep)
+    .map((part) => part.replace(/%(\w+)%/g, (m, key) => (key in values ? values[key] : m)).trim())
+    .filter(Boolean)
+    .join(sep);
+}
+
+/** Title rules per page kind, read from the SEO settings. */
+export const titleRules = {
+  home: editableSettings.seo.titleHome,
+  category: editableSettings.seo.titleCat,
+  article: editableSettings.seo.titleArticle,
+  page: editableSettings.seo.titlePage,
+  tag: editableSettings.seo.titleTag,
+  other: editableSettings.seo.titleOther,
+};
 
 export const site = {
   name: 'Botly',
@@ -94,7 +208,7 @@ export const footer = {
       ],
     },
   ],
-  copyright: 'Copyright © 2026 Botly, Inc. Every right is reserved.',
+  copyright: editableSettings.footerCopyright,
   /** Legal links under the copyright line; add your terms and privacy pages here. */
   legal: [] as NavLink[],
   /** ICP备案号；国内备案的硬性要求，填了才会显示。 */

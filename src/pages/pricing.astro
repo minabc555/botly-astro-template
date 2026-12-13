@@ -1,16 +1,44 @@
 ---
-// Pricing page. Copy: src/content/pricing.ts and src/content/shared.ts.
-import SiteLayout from '../layouts/SiteLayout.astro';
-import PricingPlans from '../sections/pricing-plans/PricingPlans.astro';
-import CompareTable from '../sections/compare-table/CompareTable.astro';
-import FaqAccordion from '../sections/faq-accordion/FaqAccordion.astro';
-import { pricingPage } from '../content/pricing';
-import { compare } from '../content/pricing';
+// 定价页 —— 全站统一 San_NewMedia 风格（迁移 zblog 后作「单页」）
+import ZBlogLayout from '../layouts/ZBlogLayout.astro';
+import { pricingPage, compare } from '../content/pricing';
 import { faq } from '../content/shared';
+
+const plans = [
+  { name: 'Starter', price: '¥0', desc: '适合刚起步的个人与小型团队', features: ['基础自动化流程', '每月 1,000 次触达', '邮件支持', '基础数据报表'] },
+  { name: 'Growth', price: '¥199', desc: '适合快速成长中的团队', features: ['全部 Starter 功能', '每月 50,000 次触达', '多渠道自动化', '高级报表与 CRM 集成', '优先支持'] },
+  { name: 'Scale', price: '¥599', desc: '适合规模化运营的企业', features: ['全部 Growth 功能', '不限触达次数', '自定义工作流与分支', '专属客户成功经理', 'SLA 保障'] },
+];
 ---
 
-<SiteLayout title="Pricing" description="Botly plans and prices: compare Starter, Growth and Scale, monthly or yearly." cta>
-  <PricingPlans {...pricingPage} />
-  <CompareTable {...compare} />
-  <FaqAccordion {...faq} />
-</SiteLayout>
+<ZBlogLayout title="定价" description="选择适合你的方案" active="pricing">
+  <div class="crumb"><i>◆</i><a href="/">首页</a><span class="sep">›</span>定价</div>
+  <div class="notice"><i>◈</i>{pricingPage.eyebrow} —— {pricingPage.title.join(' ')}</div>
+
+  <div class="article-container" style="margin-bottom:15px;">
+    <h2 style="font-size:19px;font-weight:600;color:#303030;margin-bottom:6px;">方案价格</h2>
+    <p style="color:#6b7280;font-size:13px;margin-bottom:18px;">{compare.eyebrow}：{compare.title.join(' ')}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+      {plans.map((plan, i) => (
+        <div style={`border:1px solid ${i === 1 ? 'var(--sn-primary)' : '#e3e6ea'};border-radius:6px;padding:18px;background:${i === 1 ? '#f4f8ff' : '#fff'};`}>
+          <div style="font-size:16px;font-weight:700;color:#303030;">{plan.name}</div>
+          <div style="font-size:28px;font-weight:700;color:var(--sn-primary);margin:10px 0;">{plan.price}<span style="font-size:13px;color:#9aa1a8;font-weight:400;"> / 月</span></div>
+          <div style="font-size:12px;color:#6b7280;min-height:32px;">{plan.desc}</div>
+          <ul style="margin:12px 0 0;padding-left:18px;color:#4a4a4a;font-size:13px;line-height:1.9;">
+            {plan.features.map((f) => <li>{f}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="article-container" style="margin-bottom:15px;">
+    <h2 style="font-size:19px;font-weight:600;color:#303030;margin-bottom:14px;">常见问题</h2>
+    {faq.items.map((item) => (
+      <div style="border-bottom:1px solid #f0f1f2;padding:12px 0;">
+        <div style="font-weight:600;color:#364e65;font-size:14px;">Q：{item.question}</div>
+        <div style="color:#5a6672;font-size:13px;line-height:1.8;margin-top:6px;">A：{item.answer}</div>
+      </div>
+    ))}
+  </div>
+</ZBlogLayout>

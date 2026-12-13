@@ -42,6 +42,8 @@ export interface BlogPost {
   views: number;
   /** Comment count. Purely informational — it carries no SEO weight. */
   comments: number;
+  /** Per-article settings written by the admin panel. */
+  meta: PostMeta;
 }
 
 /** Sample author kept for other sections that import it. */
@@ -93,6 +95,34 @@ export function postDateISO(post: { date: string }): string {
 }
 
 /**
+ * Per-article settings written by the admin panel.
+ *
+ * Every field is optional: articles created before the panel existed simply
+ * have no `meta` key, and the defaults below keep templates from having to
+ * guard every access.
+ */
+export interface PostMeta {
+  /** Title shown in the homepage slider; empty means the article is not featured. */
+  slide?: string;
+  /** '1' when the article should appear in the related-posts slot. */
+  recommend?: string;
+  /** Ad slot this article belongs to, e.g. "index_top". Empty means none. */
+  adslot?: string;
+  /** Thumbnail URL for list pages; falls back to the first image in the body. */
+  listimg?: string;
+  /** Card style variant, e.g. "am_style_2". */
+  style?: string;
+  /** '1' hides the related-posts block for this article. */
+  hideRelated?: string;
+  /** Free-form note for the author. */
+  extra?: string;
+  /** SEO overrides for this single article. */
+  seoTitle?: string;
+  seoDescription?: string;
+  seoKeywords?: string;
+}
+
+/**
  * The shape of one article in src/data/posts.json.
  *
  * The file is written by the admin panel, so the newer fields (category,
@@ -114,6 +144,7 @@ interface RawPost {
   tags?: string[];
   views?: number;
   comments?: number;
+  meta?: PostMeta;
   blocks: Block[];
 }
 
@@ -159,6 +190,8 @@ export const posts: BlogPost[] = rawPosts.map((p) => ({
   tags: p.tags ?? [],
   views: p.views ?? 0,
   comments: p.comments ?? 0,
+  // 单篇设置：后台写入 meta，老文章没有时给空对象，模板里可直接读 post.meta.xxx
+  meta: p.meta ?? {},
 }));
 
 /** Cover URL for a post at the given size. */
@@ -368,10 +401,18 @@ export function paginate<T>(items: T[], perPage: number): T[][] {
 
 const [featured, ...recent] = posts;
 
-/** Articles shown per page in the blog list. */
+/**
+ * Articles shown per page in the blog list.
+ */
 export const POSTS_PER_PAGE = 12;
 
-/** The post featured at the top of /blog (the newest one). */
+/**
+ * The post featured at the top of /blog (the newest one).
+ *
+ * The public repository ships an empty article list as a placeholder — the
+ * real articles live in a private repository and are pulled in at build time.
+ * Without this guard a placeholder build would fail on `featured.slug`.
+ */
 export const featuredPost = featured;
 
 /**
@@ -423,18 +464,33 @@ export const homePosts = gridPosts(posts.slice(0, 12));
 /** How many articles the whole site holds. */
 export const totalPosts = posts.length;
 
-/** Props for the featured block on /blog. */
+/**
+ * Props for the featured block on /blog.
+ *
+ * The public repository ships an empty article list as a placeholder — the
+ * real articles live in a private repository and are pulled in at build time.
+ * Without this fallback a placeholder build would fail on `featured.slug`.
+ */
 export const blogFeatured = {
   badge: 'Insights',
   title: 'News & Notes',
-  post: {
-    href: `/blog/${featured.slug}`,
-    date: featured.date,
-    title: featured.title,
-    excerpt: featured.excerpt,
-    image: postCover(featured, 1364, 746),
-    imageAlt: featured.cover.alt,
-  },
+  post: featured
+    ? {
+        href: `/blog/${featured.slug}`,
+        date: featured.date,
+        title: featured.title,
+        excerpt: featured.excerpt,
+        image: postCover(featured, 1364, 746),
+        imageAlt: featured.cover.alt,
+      }
+    : {
+        href: '/blog',
+        date: '',
+        title: 'No articles yet',
+        excerpt: 'Add articles to src/data/posts.json to feature one here.',
+        image: '',
+        imageAlt: '',
+      },
 } satisfies ComponentProps<typeof BlogFeatured>;
 
 /** Props for the article grid on /blog (page 1). */

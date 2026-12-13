@@ -1,10 +1,9 @@
 ---
-// One page per tag: /tag/automation/, /tag/php/, ...
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import BlogArchive from '../../sections/blog-archive/BlogArchive.astro';
+// 标签首页
+import ZBlogLayout from '../../layouts/ZBlogLayout.astro';
+import ZBlogArchive from '../../components/ZBlogArchive.astro';
 import {
   TERM_POSTS_PER_PAGE,
-  blogSidebar,
   gridPosts,
   paginate,
   postsByTag,
@@ -19,17 +18,16 @@ export function getStaticPaths() {
 }
 
 const { tag, pages } = Astro.props;
-const description = `Articles tagged ${tag.name} — ${tag.count} posts in total.`;
+const description = `标签 ${tag.name} —— 共 ${tag.count} 篇文章。`;
 ---
 
-<SiteLayout title={tag.name} description={description}>
-  <BlogArchive
-    title={tag.name}
+<ZBlogLayout title={`标签：${tag.name}`} description={description} active="blog" titleRule="tag" titleVars={{ tagname: tag.name }}>
+  <ZBlogArchive
+    title={`标签：${tag.name}`}
     posts={gridPosts(pages[0] ?? [])}
     breadcrumb={[{ label: '首页', href: '/' }, { label: '标签' }, { label: tag.name }]}
     currentPage={1}
     totalPages={pages.length}
-    hrefFor={(page) => (page === 1 ? `/tag/${tag.slug}` : `/tag/${tag.slug}/page/${page}`)}
-    sidebar={blogSidebar}
+    hrefFor={(p) => (p === 1 ? `/tag/${tag.slug}` : `/tag/${tag.slug}/page/${p}`)}
   />
-</SiteLayout>
+</ZBlogLayout>

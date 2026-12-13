@@ -1,13 +1,27 @@
 ---
-// Case studies index. Studies: src/content/case-studies.ts.
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import PageTitle from '../../sections/page-title/PageTitle.astro';
-import CaseGrid from '../../sections/case-grid/CaseGrid.astro';
-import { caseStudyTitle } from '../../content/case-studies';
-import { caseGrid } from '../../content/case-studies';
+// 案例列表 —— 全站统一 San_NewMedia 风格
+import ZBlogLayout from '../../layouts/ZBlogLayout.astro';
+import { caseGrid, caseStudyTitle } from '../../content/case-studies';
+
+const thumbImages = ['/zblog/img/1.jpg', '/zblog/img/2.jpg', '/zblog/img/3.jpg', '/zblog/img/4.jpg', '/zblog/img/5.jpg'];
 ---
 
-<SiteLayout title="Case Studies" description="How teams use Botly to automate their marketing: nine customer stories." cta>
-  <PageTitle {...caseStudyTitle} />
-  <CaseGrid {...caseGrid} />
-</SiteLayout>
+<ZBlogLayout title={caseStudyTitle.title} description="客户案例：团队如何用 Botly 实现营销自动化" active="case">
+  <div class="crumb"><i>◆</i><a href="/">首页</a><span class="sep">›</span>案例</div>
+  <div class="notice"><i>◈</i>{caseStudyTitle.badge} —— {caseStudyTitle.title}</div>
+
+  <div class="article-container">
+    <div class="post-container" style="background:transparent;">
+      {caseGrid.cases.map((c, i) => (
+        <article class="post-box">
+          <a class="post-thumb" href={c.href}><img src={thumbImages[i % thumbImages.length]} alt={c.imageAlt} loading="lazy" /></a>
+          <div class="post-main">
+            <div class="post-title"><a href={c.href}>{c.title}</a></div>
+            <p class="post-summary">{c.excerpt}</p>
+            <div class="post-info"><span class="forum-category">成功案例</span></div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</ZBlogLayout>

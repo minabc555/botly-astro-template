@@ -15,3 +15,14 @@ dist/
 
 # 本地端到端测试页（临时生成，不入库）
 public/_*.html
+
+# 改造前的页面备份，仅供本地对照
+_backup_*.astro
+
+# 本地静态预览服务器（脚本本身不入库）
+serve-dist.mjs
+
+package-lock.json
+
+# git filter-branch 的临时目录（不应入库）
+.git-rewrite/

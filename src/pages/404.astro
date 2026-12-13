@@ -1,10 +1,15 @@
 ---
-// 404 page. Copy: src/content/not-found.ts.
-import SiteLayout from '../layouts/SiteLayout.astro';
-import NotFound from '../sections/not-found/NotFound.astro';
+// 404 页 —— 全站统一 San_NewMedia 风格
+import ZBlogLayout from '../layouts/ZBlogLayout.astro';
 import { notFound } from '../content/not-found';
 ---
 
-<SiteLayout title="Page not found" description="The page you were looking for could not be found." noindex>
-  <NotFound {...notFound} />
-</SiteLayout>
+<ZBlogLayout title="页面未找到" description="The page you were looking for could not be found.">
+  <div class="crumb"><i>◆</i><a href="/">首页</a><span class="sep">›</span>404</div>
+  <div class="article-container" style="text-align:center;padding:70px 25px;">
+    <div style="font-size:72px;font-weight:700;color:var(--sn-primary);line-height:1;">404</div>
+    <h1 style="font-size:22px;color:#404040;margin:16px 0 10px;">{notFound.title}</h1>
+    <p style="color:#6b7280;font-size:14px;line-height:1.8;max-width:520px;margin:0 auto 24px;">{notFound.text}</p>
+    <a href={notFound.cta.href} class="sn-login" style="font-size:14px;padding:9px 22px;">返回首页</a>
+  </div>
+</ZBlogLayout>

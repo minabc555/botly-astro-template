@@ -1,5 +1,15 @@
 # Botly: Astro template
 
+> [!IMPORTANT]
+> **本仓库仅供展示与学习，保留所有权利。**
+>
+> 未经书面授权，**请勿克隆、下载、fork 或镜像**本仓库，也不得将其部署为可对外访问的站点、
+> 制作成模板/主题分发，或用于任何商业目的。
+> 仓库内的示例内容、界面设计与代码实现均属原创资产。
+>
+> 需要使用？→ 通过 [botly.aymu.dev](https://botly.aymu.dev) 联系取得授权。
+> 完整条款见 [LICENSE](./LICENSE)。
+
 **[Live demo](https://botly.aymu.dev/?utm_source=github&utm_medium=readme&utm_campaign=botly)** · [Template page](https://aymu.dev/templates/botly?utm_source=github&utm_medium=readme&utm_campaign=botly) · [More Astro templates on Aymu](https://aymu.dev/?utm_source=github&utm_medium=readme&utm_campaign=botly)
 
 Botly is a soft, pastel Astro 7 + Tailwind CSS v4 template for a marketing-automation SaaS: a landing
@@ -31,6 +41,9 @@ Every page ends with the "Join Botly" call to action and the footer (`src/layout
 - pnpm 11 (`packageManager` is pinned to `pnpm@11.22.0`; run `corepack enable` once)
 
 ## Quick start
+
+> [!NOTE]
+> 仓库不提供可直接运行的副本。若已获得授权，可按以下步骤在本地启动：
 
 ```bash
 pnpm install
@@ -74,13 +87,16 @@ small parts, React islands (`*.tsx` with `use-*.ts` hooks), and a `section.json`
 Sections:
 
 - take all copy, links and images as props with sample defaults, so `<PricingPlans />` renders alone;
-- import only files from their own folder, so a folder can be copied into another Astro + Tailwind v4
-  project (sections with islands need `@astrojs/react`, `react` and `react-dom`);
+- import only files from their own folder, so each folder is self-contained and can be moved within this project;
 - read tokens with built-in fallbacks (`bg-(--color-surface,#f4f5f8)`), so they look right without this
   template's `theme.css` and adopt yours when you define the same names;
 - show content without JavaScript and stay still with reduced motion.
 
 ## Add one section to another project
+
+> [!NOTE]
+> Section licensing is separate from this repository's licence. Please read
+> [LICENSES.md](./LICENSES.md) before reusing any part of this project in your own work.
 
 Every section in Botly is also its own product on Aymu. If you only want the pricing table or the hero in a
 site you already have, your AI coding tool can add it for you. Connect the [Aymu MCP server](https://aymu.dev/mcp?utm_source=github&utm_medium=readme&utm_campaign=botly&utm_content=mcp)
@@ -104,13 +120,14 @@ neutral photo slot.
 
 ## Sample content
 
-All names, companies, quotes, logos, app names, figures and articles are fictional samples. Replace
-them before you publish. Brand marks in the logo strip, testimonials and integration pills are original
-drawings for invented names.
+All names, companies, quotes, logos, app names and figures in the interface are fictional samples.
+Brand marks in the logo strip, testimonials and integration pills are original drawings for invented
+names. The article collection under `src/data/posts.json` is demonstration data — replace it with your
+own content before publishing.
 
 ## More templates in this style
 
-Botly is free. These paid templates on Aymu have a similar look, and come with the same section by section
+Botly has a similar look to these other templates on Aymu, which come with the same section by section
 install.
 
 <table><tr>
@@ -123,11 +140,17 @@ See all of them at [aymu.dev](https://aymu.dev/?utm_source=github&utm_medium=rea
 
 ## Licence
 
-The template code is free under the [MIT License](LICENSE), for personal and commercial projects.
+This repository is **not** an MIT-licensed template. It is published for viewing and learning only, and it
+is **all rights reserved** — see [LICENSE](./LICENSE) for the full terms.
+
+In short: you may read the code here, but you may **not** clone, download, fork, mirror, redistribute,
+deploy or build a product from it without written permission from the author. Sections published on
+[aymu.dev](https://aymu.dev/library/sections?template=botly) are sold separately under their own terms.
+
 Photos come from Unsplash (see [PHOTO-CREDITS.md](PHOTO-CREDITS.md)) and fonts keep their own
 licences (see [LICENSES.md](LICENSES.md)).
 
-Botly is one of the free templates from [Aymu](https://aymu.dev/?utm_source=github&utm_medium=readme&utm_campaign=botly),
+Botly is one of the templates from [Aymu](https://aymu.dev/?utm_source=github&utm_medium=readme&utm_campaign=botly),
 a library of Astro templates and sections you can also install with your AI coding tool.
 
 ## Support

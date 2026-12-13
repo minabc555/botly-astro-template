@@ -1,108 +1,320 @@
 ---
-// Home page: the content-site form.
-//
-// A carousel with the newest articles, the category shortcuts and the article
-// stream beside the sidebar. The old marketing landing page moved to
-// /product.
-import SiteLayout from '../layouts/SiteLayout.astro';
-import BlogCarousel from '../sections/blog-carousel/BlogCarousel.astro';
-import BlogGrid from '../sections/blog-grid/BlogGrid.astro';
-import BlogSidebar from '../sections/blog-sidebar/BlogSidebar.astro';
-import { site, footer } from '../data/site';
+/**
+ * 首页 —— San_NewMedia（Z-BlogPHP 主题）样式复刻版
+ *
+ * 说明：
+ * - 本页使用独立的 zblog.css 和主题类名（header / container / left_box /
+ *   centre_box / right_box / widget 等），不依赖 Tailwind。
+ * - 数据仍来自 src/content/blog.ts（Botly 的 14 篇文章），内页链接保持不变，
+ *   因此文章页 / 分类页 / 标签页仍可正常访问。
+ * - 迁移到 Z-Blog 时：把 zblog.css 作为主题 style.css，把本页的 DOM 结构
+ *   对照改成 template/index.php 即可，几乎不用改样式。
+ * - 原 Astro 首页备份在项目根目录 _backup_index.astro。
+ */
+import '../styles/zblog.css';
+import { site, footer, editableSettings, buildTitle, titleRules } from '../data/site';
 import {
+  posts,
   categories,
-  homeCarousel,
-  homePosts,
-  blogSidebar,
   tags,
+  homePosts,
   totalPosts,
 } from '../content/blog';
 
-const description = `${site.name} —— 技术教程、行业观察与可复用方案的集合，共 ${totalPosts} 篇文章。`;
+// 轮播：优先用后台「幻灯片设置」里配的列表，没配则回退到最新 3 篇文章。
+const fallbackImages = ['/zblog/img/1.jpg', '/zblog/img/2.jpg', '/zblog/img/3.jpg'];
+const configuredSlides = (editableSettings.slides || [])
+  .filter((s) => s && s.title)
+  .sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+const carouselItems = configuredSlides.length
+  ? configuredSlides.map((s, i) => ({
+      title: s.title,
+      img: s.img || fallbackImages[i % fallbackImages.length],
+      url: s.url || '/blog/',
+      category: '',
+      date: '',
+    }))
+  : posts.slice(0, 3).map((p, i) => ({
+      title: p.title,
+      img: fallbackImages[i % fallbackImages.length],
+      url: `/blog/${p.slug}`,
+      category: p.category,
+      date: shortDate(p.date),
+    }));
+
+// 文章列表缩略图：循环使用本地素材
+const thumbImages = ['/zblog/img/1.jpg', '/zblog/img/2.jpg', '/zblog/img/3.jpg', '/zblog/img/4.jpg', '/zblog/img/5.jpg'];
+
+// 标签云颜色类循环
+const tagColors = ['t0', 't1', 't2', 't3', 't4', 't5', 't6', 't7'];
+
+// 右侧「最新留言」用作者头像 + 最近文章标题模拟
+const recentComments = posts.slice(0, 4);
+
+const avatarImages = ['/zblog/img/1.jpg', '/zblog/img/2.jpg', '/zblog/img/3.jpg', '/zblog/img/4.jpg'];
+
+function thumbFor(i: number) {
+  return thumbImages[i % thumbImages.length];
+}
+
+// 格式化日期：把 "09 Dec, 2026" 简化显示
+function shortDate(d: string) {
+  return d.replace(/,.*$/, '');
+}
+
+const description = `${site.name} —— ${site.tagline}，共 ${totalPosts} 篇文章。`;
 ---
 
-<SiteLayout description={description}>
-  <!-- Site intro: the name, one line about the site and the numbers. -->
-  <section class="bg-(--color-bg,#ffffff) px-5 pt-[48px] pb-[30px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pt-[72px]">
-    <div class="mx-auto max-w-(--container-site,76.5rem)">
-      <p class="m-0 text-[0.9375rem] tracking-[0.3px] text-(--color-ink-muted,#6b7280)">{site.tagline}</p>
-      <h1 class="m-0 mt-3 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[2.925rem] font-medium tracking-[-1.5px] min-[810px]:text-[3rem] min-[810px]:leading-[3.9rem]">
-        {site.name}
-      </h1>
-      <p class="m-0 mt-4 max-w-[46rem] text-[1.0625rem] leading-[1.9rem] text-(--color-ink-muted,#484d67)">
-        {footer.blurb}
-      </p>
-      <dl class="m-0 mt-7 flex flex-wrap gap-x-10 gap-y-3 p-0">
-        {
-          [
-            { label: '文章', value: totalPosts },
-            { label: '分类', value: categories.length },
-            { label: '标签', value: tags.length },
-          ].map((item) => (
-            <div>
-              <dt class="m-0 text-[0.8125rem] text-(--color-ink-muted,#6b7280)">{item.label}</dt>
-              <dd class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.75rem] leading-[2.25rem] font-medium tracking-[-1px]">
-                {item.value}
-              </dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
-
-  <!-- The carousel: the newest articles. -->
-  <section class="bg-(--color-bg,#ffffff) px-5 pb-[30px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pb-[42px]">
-    <div class="mx-auto max-w-(--container-site,76.5rem)">
-      <BlogCarousel posts={homeCarousel} />
-    </div>
-  </section>
-
-  <!-- The category shortcuts. -->
-  {
-    categories.length > 0 && (
-      <section id="categories" class="scroll-mt-24 bg-(--color-bg,#ffffff) px-5 pb-[42px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pb-[62px]">
-        <div class="mx-auto max-w-(--container-site,76.5rem)">
-          <h2 class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[1.5rem] leading-[2.25rem] font-medium tracking-[-1px]">
-            分类
-          </h2>
-          <ul class="m-0 mt-4 flex list-none flex-wrap gap-2.5 p-0">
-            {categories.map((category) => (
-              <li>
-                <a
-                  class="inline-flex items-center gap-2 rounded-full bg-(--color-surface-2,#f8f9fb) px-4 py-2 text-[0.9375rem] text-(--color-ink,#090c1c) no-underline transition-colors hover:bg-(--color-chip-from,#eef3fc)"
-                  href={`/category/${category.slug}/`}
-                >
-                  {category.name}
-                  <span class="text-[0.8125rem] text-(--color-ink-muted,#6b7280)">{category.count}</span>
-                </a>
-              </li>
-            ))}
+<html lang="zh-CN" style={`--sn-primary:${editableSettings.basic.color};`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={editableSettings.seo.homepageDescription || description} />
+    <meta name="keywords" content={editableSettings.seo.homepageKeywords || '技术教程,行业观察,可复用方案,Botly'} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" href="/favicon.svg" />
+    <title>{editableSettings.seo.homepageTitle || buildTitle(titleRules.home)}</title>
+  </head>
+  <body class="sn-body">
+    <!-- ===== 顶部导航 ===== -->
+    <header class="sn-header">
+      <div class="container">
+        <a href="/" class="sn-logo">
+          <img class="sn-logo-day" src={editableSettings.basic.logo || '/zblog/logo.png'} alt={site.name} />
+          <img class="sn-logo-night" src={editableSettings.basic.nightLogo || '/zblog/logo.png'} alt={site.name} />
+        </a>
+        <nav class="sn-nav">
+          <ul>
+            <li class="active"><a href="/">首页</a></li>
+            <li><a href="/blog">全部文章</a></li>
+            <li><a href="/archive/">归档</a></li>
+            <li><a href="/#categories">分类</a></li>
+            <li><a href="/product">产品</a></li>
+            <li><a href="/case-study">案例</a></li>
+            <li><a href="/pricing">定价</a></li>
           </ul>
-        </div>
-      </section>
-    )
-  }
-
-  <!-- The article stream beside the sidebar. -->
-  <section class="bg-(--color-bg,#ffffff) px-5 pb-[62px] font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif) text-(--color-ink,#090c1c) min-[810px]:px-6 min-[810px]:pb-[131px]">
-    <div class="mx-auto max-w-(--container-site,76.5rem)">
-      <div class="grid gap-10 min-[1100px]:grid-cols-[minmax(0,1fr)_276px]">
-        <div class="min-w-0">
-          <div class="flex items-baseline justify-between gap-4">
-            <h2 class="m-0 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[2.25rem] leading-[2.925rem] font-medium tracking-[-1.5px]">
-              最新文章
-            </h2>
-            <a class="rounded-sm text-[0.9375rem] text-(--color-ink-muted,#6b7280) no-underline hover:text-(--color-accent,#4f46e5)" href="/blog">
-              查看全部 →
-            </a>
-          </div>
-          <BlogGrid title="" posts={homePosts} headingLevel="h2" />
-        </div>
-        <div class="min-[1100px]:pt-[3.5rem]">
-          <BlogSidebar {...blogSidebar} />
+        </nav>
+        <div class="sn-actions">
+          <span class="sn-icon-btn" title="搜索">⌕</span>
+          <span class="sn-icon-btn" id="themeToggle" title="夜间模式">☾</span>
+          {editableSettings.basic.tManage && (
+            <span class="sn-top-link" set:html={editableSettings.basic.tManage} />
+          )}
+          {editableSettings.basic.tLogin && (
+            <span class="sn-top-link" set:html={editableSettings.basic.tLogin} />
+          )}
         </div>
       </div>
+    </header>
+
+    <!-- ===== 主体三栏 ===== -->
+    <div class="site-main">
+      <div class="container">
+        <!-- 左侧分类导航 -->
+        <aside class="left_box">
+          <div class="left_box_nav">
+            <ul>
+              <li><a class="nav-link active" href="/"><i>⌂</i> 首页</a></li>
+              <li><div class="divide"></div></li>
+              {categories.slice(0, 12).map((cat) => (
+                <li><a class="nav-link" href={`/category/${cat.slug}/`}><i>▸</i> {cat.name} <span style="float:right;color:#aaa">{cat.count}</span></a></li>
+              ))}
+              <li><div class="divide"></div></li>
+              <li><a class="nav-link" href="/archive/"><i>▦</i> 归档</a></li>
+              <li><a class="nav-link" href="/blog"><i>≡</i> 全部文章</a></li>
+            </ul>
+          </div>
+        </aside>
+
+        <!-- 中间内容 -->
+        <main class="centre_box">
+          <!-- 公告：内容可在后台「首页设置」里改，留空则不显示 -->
+          {editableSettings.home.noticeText && (
+            <div class="notice">
+              <i>◈</i>{editableSettings.home.noticeText}
+            </div>
+          )}
+
+          <!-- 广告位：列表上方 -->
+          {editableSettings.ad.listTopOn && editableSettings.ad.listTopCode && (
+            <div class="ad-slot" set:html={editableSettings.ad.listTopCode} />
+          )}
+
+          <!-- 轮播 -->
+          {editableSettings.home.slide && (
+          <div class="carousel" id="carousel">
+            {carouselItems.map((s, i) => (
+              <a class={`slide${i === 0 ? ' active' : ''}`} href={s.url}>
+                <img src={s.img} alt={s.title} />
+                <div class="dt-image-overlay">
+                  <div class="dt-title">{s.title}</div>
+                  {(s.category || s.date) && (
+                    <div class="dt-info">
+                      {s.category && <span>{s.category}</span>}
+                      {s.date && <span>{s.date}</span>}
+                    </div>
+                  )}
+                </div>
+              </a>
+            ))}
+            <button class="car-btn car-prev" aria-label="上一张">‹</button>
+            <button class="car-btn car-next" aria-label="下一张">›</button>
+            <div class="car-dots">
+              {carouselItems.map((_, i) => <span class={`car-dot${i === 0 ? ' active' : ''}`}></span>)}
+            </div>
+          </div>
+          )}
+
+          <!-- 最新文章列表 -->
+          <div class="post-container">
+            {homePosts.map((post, i) => (
+              <article class="post-box">
+                <a class="post-thumb" href={post.href}>
+                  <img src={thumbFor(i)} alt={post.imageAlt} loading="lazy" />
+                </a>
+                <div class="post-main">
+                  <div class="post-title"><a href={post.href}>{post.title}</a></div>
+                  <p class="post-summary">{post.excerpt}</p>
+                  <div class="post-info">
+                    <span class="forum-category">{post.category}</span>
+                    <em>{shortDate(post.date)}</em>
+                    <em>作者：{post.authorName}</em>
+                    <span class="post-stats">
+                      <span>◉ {post.views}</span>
+                      <span>✎ {post.comments}</span>
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div class="load-next-page"><a href="/blog">查看更多文章 →</a></div>
+
+          <!-- 精品推荐：后台开启后显示最新若干篇 -->
+          {editableSettings.featured.enabled && (
+            <div class="widget divPrevious" style="margin-top:18px;">
+              <div class="widget-header">
+                <span class="title-text">精品推荐<span class="bg-primary"></span></span>
+              </div>
+              <div class="widget-body">
+                <ul>
+                  {posts.slice(0, Number(editableSettings.featured.count) || 4).map((p) => (
+                    <li class="item">
+                      <div class="item-content">
+                        <span class="gray-dot"></span>
+                        <a href={`/blog/${p.slug}`} title={p.title}>{p.title}</a>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+
+          <!-- 广告位：列表下方 -->
+          {editableSettings.ad.listBottomOn && editableSettings.ad.listBottomCode && (
+            <div class="ad-slot" set:html={editableSettings.ad.listBottomCode} />
+          )}
+        </main>
+
+        <!-- 右侧侧边栏 -->
+        <aside class="right_box">
+          <!-- 最近发布 -->
+          <div class="widget divPrevious">
+            <div class="widget-header">
+              <span class="title-text">最近发布<span class="bg-primary"></span></span>
+            </div>
+            <div class="widget-body">
+              <ul>
+                {posts.slice(0, 8).map((post) => (
+                  <li class="item">
+                    <div class="item-content">
+                      <span class="gray-dot"></span>
+                      <a href={`/blog/${post.slug}`}>{post.title}</a>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <!-- 标签云 -->
+          <div class="widget" id="tag-cloud">
+            <div class="widget-header">
+              <span class="title-text">标签云<span class="bg-primary"></span></span>
+            </div>
+            <div class="widget-body">
+              <div class="tag-cloud">
+                {tags.slice(0, 20).map((tag, i) => (
+                  <a class={tagColors[i % tagColors.length]} href={`/tag/${tag.slug}/`}>{tag.name} ({tag.count})</a>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <!-- 最新留言 -->
+          <div class="widget san_Commented">
+            <div class="widget-header">
+              <span class="title-text">最新留言<span class="bg-primary"></span></span>
+            </div>
+            <div class="widget-body">
+              {recentComments.map((post, i) => (
+                <div class="item">
+                  <div class="media-wrapper">
+                    <a class="media-link" href={`/blog/${post.slug}`}>
+                      <img class="media-img" src={avatarImages[i]} alt="" />
+                    </a>
+                  </div>
+                  <div class="content-wrapper">
+                    <div class="title"><a href={`/blog/${post.slug}`}>{post.title}</a></div>
+                    <span class="timestamp">{post.author.name} · {shortDate(post.date)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
-  </section>
-</SiteLayout>
+
+    <!-- ===== 页脚 ===== -->
+    <footer class="site-footer">
+      <div class="container">
+        <p>{site.name} · {site.tagline}</p>
+        <p><a href="/blog">全部文章</a> · <a href="/archive/">归档</a> · <a href="/product">产品</a> · <a href={footer.email ? `mailto:${footer.email}` : '/product#contact'}>联系我们</a></p>
+        {editableSettings.footerCopyright && <p class="site-footer-copyright">{editableSettings.footerCopyright}</p>}
+        {editableSettings.basic.beian && <p class="site-footer-beian">{editableSettings.basic.beian}</p>}
+        {editableSettings.home.noticeText && <p class="site-footer-notice">{editableSettings.home.noticeText}</p>}
+      </div>
+    </footer>
+
+    <!-- 轮播与主题切换的轻量交互 -->
+    <script is:inline>
+      (function () {
+        var box = document.getElementById('carousel');
+        if (box) {
+          var slides = box.querySelectorAll('.slide');
+          var dots = box.querySelectorAll('.car-dot');
+          var idx = 0;
+          function show(n) {
+            idx = (n + slides.length) % slides.length;
+            slides.forEach(function (s, i) { s.classList.toggle('active', i === idx); });
+            dots.forEach(function (d, i) { d.classList.toggle('active', i === idx); });
+          }
+          box.querySelector('.car-next').addEventListener('click', function () { show(idx + 1); });
+          box.querySelector('.car-prev').addEventListener('click', function () { show(idx - 1); });
+          dots.forEach(function (d, i) { d.addEventListener('click', function () { show(i); }); });
+          setInterval(function () { show(idx + 1); }, 5000);
+        }
+        var toggle = document.getElementById('themeToggle');
+        if (toggle) {
+          toggle.addEventListener('click', function () {
+            var dark = document.body.classList.toggle('sn-dark');
+            toggle.textContent = dark ? '☀' : '☾';
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

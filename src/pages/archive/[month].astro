@@ -1,13 +1,10 @@
 ---
-// The articles of one month: /archive/2026-12/, /archive/2026-11/, ...
-// Paginated like the category pages, so a month with many articles still
-// loads in one small page.
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import BlogArchive from '../../sections/blog-archive/BlogArchive.astro';
+// 归档首页（按月）
+import ZBlogLayout from '../../layouts/ZBlogLayout.astro';
+import ZBlogArchive from '../../components/ZBlogArchive.astro';
 import {
   TERM_POSTS_PER_PAGE,
   archiveMonths,
-  blogSidebar,
   gridPosts,
   paginate,
   postsByMonth,
@@ -25,14 +22,13 @@ const label = `${month.key.slice(0, 4)} 年 ${Number(month.key.slice(5))} 月`;
 const description = `${label} 发布的 ${month.count} 篇文章。`;
 ---
 
-<SiteLayout title={label} description={description}>
-  <BlogArchive
+<ZBlogLayout title={label} description={description} active="archive" titleRule="other" titleVars={{ title: label }}>
+  <ZBlogArchive
     title={label}
     posts={gridPosts(pages[0] ?? [])}
-    breadcrumb={[{ label: '首页', href: '/' }, { label: '归档', href: '/archive/' }, { label: label }]}
+    breadcrumb={[{ label: '首页', href: '/' }, { label: '归档', href: '/archive/' }, { label }]}
     currentPage={1}
     totalPages={pages.length}
-    hrefFor={(page) => (page === 1 ? `/archive/${month.key}` : `/archive/${month.key}/page/${page}`)}
-    sidebar={blogSidebar}
+    hrefFor={(p) => (p === 1 ? `/archive/${month.key}` : `/archive/${month.key}/page/${p}`)}
   />
-</SiteLayout>
+</ZBlogLayout>

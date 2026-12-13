@@ -6,7 +6,7 @@
  */
 import '../styles/global.css';
 import SeoHead from '../components/SeoHead.astro';
-import { site } from '../data/site';
+import { site, editableSettings } from '../data/site';
 
 export interface Props {
   title?: string;
@@ -21,7 +21,11 @@ const props = Astro.props;
 ---
 
 <!doctype html>
-<html lang={site.locale} data-smooth-scroll={String(site.smoothScroll)}>
+<html
+  lang={site.locale}
+  data-smooth-scroll={String(site.smoothScroll)}
+  style={`--sn-primary:${editableSettings.basic.color};`}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
