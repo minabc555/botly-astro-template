@@ -1,5 +1,14 @@
 # This file makes the template its own pnpm root, so it is never resolved
 # into an enclosing monorepo workspace. pnpm 11 reads build settings only here.
+#
+# allowBuilds 里每一项都必须是布尔值。写成占位字符串（比如
+# "set this to true or false"）会让 pnpm 在 install 时把它当成非法配置，
+# 随后 pnpm build 的依赖状态检查直接失败退出：
+#   [ERR_PNPM_IGNORED_BUILDS] Ignored build scripts: workerd@...
+#
+# workerd 是 wrangler 的依赖，带安装脚本，必须显式放行，
+# 否则 Workers Builds 的构建会以退出码 1 中断。
 allowBuilds:
   esbuild: true
   sharp: false
+  workerd: true
