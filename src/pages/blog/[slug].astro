@@ -29,6 +29,7 @@ const { post } = Astro.props as { post: BlogPost };
 
 const base = Astro.site ?? Astro.url;
 const canonical = new URL(`/blog/${post.slug}`, base).href;
+const ogImage = new URL(site.ogImage || '/og-default.png', base).href;
 const categoryHref = `/category/${post.categorySlug}/`;
 const toc = postToc(post);
 
@@ -82,8 +83,22 @@ const jsonLd = {
     <meta name="keywords" content={post.tags.join(',')} />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} · RSS`} href="/rss.xml" />
     <link rel="icon" href="/favicon.svg" />
     <title>{post.meta.seoTitle || buildTitle(titleRules.article, { articletitle: post.title, catname: post.category })}</title>
+    <meta name="theme-color" content={site.themeColor} />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={post.meta.seoTitle || post.title} />
+    <meta property="og:description" content={post.meta.seoDescription || post.excerpt} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={site.locale.replace('-', '_')} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="article:published_time" content={post.date} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={post.meta.seoTitle || post.title} />
+    <meta name="twitter:description" content={post.meta.seoDescription || post.excerpt} />
+    <meta name="twitter:image" content={ogImage} />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
   </head>
   <body class="sn-body">

@@ -63,6 +63,12 @@ function shortDate(d: string) {
 }
 
 const description = `${site.name} —— ${site.tagline}，共 ${totalPosts} 篇文章。`;
+
+// canonical / OG 用绝对地址，base 取 astro.config.mjs 的 site（生产域名）。
+const base = Astro.site ?? Astro.url;
+const canonical = new URL(Astro.url.pathname, base).href;
+const ogImage = new URL(site.ogImage ?? '/og-default.png', base).href;
+const homeTitle = editableSettings.seo.homepageTitle || buildTitle(titleRules.home);
 ---
 
 <html lang="zh-CN" style={`--sn-primary:${editableSettings.basic.color};`}>
@@ -73,7 +79,31 @@ const description = `${site.name} —— ${site.tagline}，共 ${totalPosts} 篇
     <meta name="keywords" content={editableSettings.seo.homepageKeywords || '技术教程,行业观察,可复用方案,Botly'} />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/favicon.svg" />
-    <title>{editableSettings.seo.homepageTitle || buildTitle(titleRules.home)}</title>
+    <title>{homeTitle}</title>
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={`${site.name} · RSS`} href="/rss.xml" />
+    <meta name="theme-color" content={site.themeColor} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={homeTitle} />
+    <meta property="og:description" content={editableSettings.seo.homepageDescription || description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={site.locale.replace('-', '_')} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={homeTitle} />
+    <meta name="twitter:description" content={editableSettings.seo.homepageDescription || description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: site.name,
+        description: site.description,
+        url: new URL('/', base).href,
+      }).replace(/</g, '\\u003c')}
+    />
   </head>
   <body class="sn-body">
     <!-- ===== 顶部导航 ===== -->

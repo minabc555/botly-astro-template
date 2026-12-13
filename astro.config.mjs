@@ -46,7 +46,7 @@ export default defineConfig({
   // Override it per environment with SITE_URL (e.g. in Cloudflare Builds):
   //   SITE_URL=https://blog.example.com pnpm build
   // Falls back to the workers.dev address of this project.
-  site: process.env.SITE_URL ?? 'https://botly-astro-template.workers.dev',
+  site: process.env.SITE_URL ?? 'https://botly-astro-template.707225630.workers.dev',
   output: 'static',
   // React powers the interactive islands (menus, toggles, marquees, scroll effects).
   integrations: [
